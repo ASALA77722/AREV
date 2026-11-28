@@ -31,6 +31,12 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 };
 
 const en = {
+  'support.bugItemUrl': "the URL path where it happened;",
+  'support.bugItemExpected': "what you expected vs. what you saw;",
+  'support.bugItemEnv': "your browser and device;",
+  'support.bugItemReload': "whether it reproduces after a reload.",
+  'support.noSecrets': "Never include a private key, seed phrase or password in a support message. AREV will never ask for them.",
+  'status.outageBody': "When a provider is unreachable, values are marked cached or stale with their original timestamp, or shown as unavailable. In hybrid mode the interface falls back to a synthetic dataset that is labelled DEMO on every figure. AREV never substitutes an invented value for a real one.",
   'legal.lastUpdated': "Last updated: {date} · AREV is an information and education platform.",
   'content.referenceNotice': "This reference text is authored in French: it is shown untranslated rather than machine-copied.",
   'explorer.explorerKey': "Requires an explorer API key.",
@@ -562,6 +568,12 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const fr: Dict = {
+  'support.bugItemUrl': "le chemin de la page où cela s’est produit ;",
+  'support.bugItemExpected': "ce que vous attendiez et ce que vous avez vu ;",
+  'support.bugItemEnv': "votre navigateur et votre appareil ;",
+  'support.bugItemReload': "si le problème se reproduit après un rechargement.",
+  'support.noSecrets': "N’incluez jamais de clé privée, de phrase de récupération ou de mot de passe dans un message au support. AREV ne vous les demandera jamais.",
+  'status.outageBody': "Lorsqu’un fournisseur est injoignable, les valeurs sont marquées « en cache » ou « périmées » avec leur horodatage d’origine, ou affichées comme indisponibles. En mode hybride, l’interface bascule sur un jeu de données synthétique signalé DEMO sur chaque valeur. AREV ne remplace jamais une valeur réelle par une valeur inventée.",
   'legal.lastUpdated': "Dernière mise à jour : {date} · AREV est une plateforme d’information et de pédagogie.",
   'content.referenceNotice': "Ce texte de référence est rédigé en français ; il n’est pas traduit ici pour ne pas en altérer le sens.",
   'explorer.explorerKey': "Nécessite une clé d’API d’explorateur.",
@@ -1091,6 +1103,12 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'support.bugItemUrl': "la ruta donde ocurrió;",
+  'support.bugItemExpected': "lo que esperabas y lo que viste;",
+  'support.bugItemEnv': "tu navegador y dispositivo;",
+  'support.bugItemReload': "si se reproduce tras recargar.",
+  'support.noSecrets': "Nunca incluyas una clave privada, frase semilla o contraseña en un mensaje de soporte. AREV nunca los pedirá.",
+  'status.outageBody': "Si un proveedor no responde, los valores se marcan como en caché o desactualizados con su hora original, o se muestran como no disponibles. En modo híbrido se usa un conjunto sintético etiquetado DEMO en cada cifra. AREV nunca sustituye un valor real por uno inventado.",
   'legal.lastUpdated': "Última actualización: {date} · AREV es una plataforma de información y formación.",
   'content.referenceNotice': "Este texto de referencia está redactado en francés: se muestra sin traducir para no alterar su sentido.",
   'explorer.explorerKey': "Requiere una clave de API de explorador.",
@@ -1620,6 +1638,12 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'support.bugItemUrl': "den Pfad, an dem es passierte;",
+  'support.bugItemExpected': "was Sie erwarteten und was Sie sahen;",
+  'support.bugItemEnv': "Ihr Browser und Gerät;",
+  'support.bugItemReload': "ob es nach einem Neuladen erneut auftritt.",
+  'support.noSecrets': "Geben Sie niemals einen privaten Schlüssel, eine Seed-Phrase oder ein Passwort in einer Support-Nachricht an. AREV fragt nie danach.",
+  'status.outageBody': "Ist ein Anbieter nicht erreichbar, werden Werte mit ihrem ursprünglichen Zeitstempel als „gecacht“ oder „veraltet“ markiert oder als nicht verfügbar angezeigt. Im Hybridmodus greift die Oberfläche auf einen synthetischen Datensatz zurück, der an jeder Zahl als DEMO gekennzeichnet ist. AREV ersetzt niemals einen echten Wert durch einen erfundenen.",
   'legal.lastUpdated': "Zuletzt aktualisiert: {date} · AREV ist eine Informations- und Bildungsplattform.",
   'content.referenceNotice': "Dieser Referenztext ist französisch verfasst und wird unübersetzt angezeigt, um seinen Sinn nicht zu verfälschen.",
   'explorer.explorerKey': "Erfordert einen Explorer-API-Schlüssel.",
@@ -2149,6 +2173,12 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'support.bugItemUrl': "il percorso in cui è successo;",
+  'support.bugItemExpected': "cosa ti aspettavi e cosa hai visto;",
+  'support.bugItemEnv': "il tuo browser e dispositivo;",
+  'support.bugItemReload': "se si riproduce dopo un ricaricamento.",
+  'support.noSecrets': "Non inserire mai chiavi private, seed phrase o password in un messaggio di supporto. AREV non le chiederà mai.",
+  'status.outageBody': "Se un fornitore non è raggiungibile, i valori sono contrassegnati come in cache o obsoleti con il timestamp originale, oppure mostrati come non disponibili. In modalità ibrida l’interfaccia usa un dataset sintetico etichettato DEMO su ogni cifra. AREV non sostituisce mai un valore reale con uno inventato.",
   'legal.lastUpdated': "Ultimo aggiornamento: {date} · AREV è una piattaforma di informazione e formazione.",
   'content.referenceNotice': "Questo testo di riferimento è redatto in francese: è mostrato non tradotto per non alterarne il senso.",
   'explorer.explorerKey': "Richiede una chiave API di explorer.",
@@ -2678,6 +2708,12 @@ const it: Dict = {
 };
 
 const pt: Dict = {
+  'support.bugItemUrl': "o caminho onde aconteceu;",
+  'support.bugItemExpected': "o que esperava e o que viu;",
+  'support.bugItemEnv': "o seu navegador e dispositivo;",
+  'support.bugItemReload': "se se reproduz após recarregar.",
+  'support.noSecrets': "Nunca inclua uma chave privada, frase-semente ou palavra-passe numa mensagem de suporte. A AREV nunca as pede.",
+  'status.outageBody': "Se um fornecedor estiver inacessível, os valores são marcados como em cache ou desatualizados com o horário original, ou mostrados como indisponíveis. Em modo híbrido a interface recorre a um conjunto sintético assinalado DEMO em cada valor. A AREV nunca substitui um valor real por um inventado.",
   'legal.lastUpdated': "Última atualização: {date} · A AREV é uma plataforma de informação e formação.",
   'content.referenceNotice': "Este texto de referência está redigido em francês: é mostrado sem tradução para não alterar o sentido.",
   'explorer.explorerKey': "Requer uma chave de API de explorador.",
@@ -3207,6 +3243,12 @@ const pt: Dict = {
 };
 
 const hy: Dict = {
+  'support.bugItemUrl': "այն ուղին, որտեղ դա տեղի է ունեցել.",
+  'support.bugItemExpected': "թե ինչ էիք սպասում և ինչ տեսաք.",
+  'support.bugItemEnv': "ձեր բրաուզերը և սարքը.",
+  'support.bugItemReload': "արդյոք խնդիրը կրկնվում է վերաբեռնումից հետո։",
+  'support.noSecrets': "Երբեք մի՛ ներառեք մասնավոր բանալի, վերականգնման արտահայտություն կամ գաղտնաբառ աջակցության հաղորդագրության մեջ։ AREV-ը երբեք դրանք չի խնդրի։",
+  'status.outageBody': "Երբ մատակարարն անհասանելի է, արժեքները նշվում են որպես քեշավորված կամ հնացած՝ իրենց սկզբնական ժամադրությամբ, կամ ցուցադրվում են որպես անհասանելի։ Հիբրիդ ռեժիմում ինտերֆեյսն անցնում է սինթետիկ տվյալների, որոնք ամեն ցուցանիշի վրա նշված են DEMO։ AREV-ը երբեք իրական արժեքը չի փոխարինում հորինվածով։",
   'legal.lastUpdated': "Վերջին թարմացումը՝ {date} · AREV-ը տեղեկատվական և կրթական հարթակ է։",
   'content.referenceNotice': "Այս հղումային տեքստը գրված է ֆրանսերեն և ցուցադրվում է չթարգմանված՝ իմաստը չաղավաղելու համար։",
   'explorer.explorerKey': "Պահանջում է explorer API բանալի։",
@@ -3736,6 +3778,12 @@ const hy: Dict = {
 };
 
 const ar: Dict = {
+  'support.bugItemUrl': "مسار الصفحة حيث حدث؛",
+  'support.bugItemExpected': "ما توقعته وما رأيته؛",
+  'support.bugItemEnv': "متصفحك وجهازك؛",
+  'support.bugItemReload': "وهل يتكرر بعد إعادة التحميل.",
+  'support.noSecrets': "لا تُدرج أبداً مفتاحاً خاصاً أو عبارة استرداد أو كلمة مرور في رسالة دعم. لن تطلبها AREV أبداً.",
+  'status.outageBody': "عند تعذّر الوصول إلى مزوّد، تُوسم القيم كـ«مخزّنة مؤقتاً» أو «قديمة» مع طابعها الزمني الأصلي، أو تُعرض كغير متاحة. في الوضع الهجين تستخدم الواجهة مجموعة بيانات اصطناعية موسومة DEMO على كل رقم. لا تستبدل AREV أبداً قيمة حقيقية بقيمة مختلقة.",
   'legal.lastUpdated': "آخر تحديث: {date} · AREV منصة معلومات وتعليم.",
   'content.referenceNotice': "هذا النص المرجعي مكتوب بالفرنسية ويُعرض دون ترجمة حتى لا يتحوّل معناه.",
   'explorer.explorerKey': "يتطلب مفتاح API لمستكشف.",
@@ -4265,6 +4313,12 @@ const ar: Dict = {
 };
 
 const ru: Dict = {
+  'support.bugItemUrl': "путь страницы, где это произошло;",
+  'support.bugItemExpected': "что вы ожидали и что увидели;",
+  'support.bugItemEnv': "ваш браузер и устройство;",
+  'support.bugItemReload': "воспроизводится ли это после перезагрузки.",
+  'support.noSecrets': "Никогда не указывайте приватный ключ, seed-фразу или пароль в сообщении в поддержку. AREV никогда их не запрашивает.",
+  'status.outageBody': "Если поставщик недоступен, значения помечаются как кэшированные или устаревшие с исходной отметкой времени либо показываются как недоступные. В гибридном режиме интерфейс переходит на синтетический набор, помеченный DEMO на каждой цифре. AREV никогда не подменяет реальное значение выдуманным.",
   'legal.lastUpdated': "Обновлено: {date} · AREV — информационно-образовательная платформа.",
   'content.referenceNotice': "Этот справочный текст написан по-французски и показан без перевода, чтобы не исказить смысл.",
   'explorer.explorerKey': "Требуется API-ключ обозревателя.",

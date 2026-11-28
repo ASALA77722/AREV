@@ -104,10 +104,7 @@ export default function StatusPage() {
           </Card>
 
           <Alert tone="info" title={t('status.outages')}>
-            {data.disclaimer} When a provider is unreachable, values are marked <strong>cached</strong> or{' '}
-            <strong>stale</strong> with their original timestamp, or shown as <strong>unavailable</strong>. In hybrid
-            mode the interface falls back to a synthetic dataset that is labelled <strong>DEMO</strong> on every figure.
-            AREV never substitutes an invented value for a real one.
+            {data.disclaimer} {t('status.outageBody')}
           </Alert>
         </>
       ) : (

@@ -266,13 +266,13 @@ function Tickets({ dateLocale }: { dateLocale: string }) {
         <div className="stack" style={{ gap: 8, fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7 }}>
           <p>{t('support.bugIntro')}</p>
           <ul style={{ paddingLeft: 16, listStyle: 'disc' }}>
-            <li>the URL path where it happened;</li>
-            <li>what you expected vs. what you saw;</li>
-            <li>your browser and device;</li>
-            <li>whether it reproduces after a reload.</li>
+            <li>{t('support.bugItemUrl')}</li>
+            <li>{t('support.bugItemExpected')}</li>
+            <li>{t('support.bugItemEnv')}</li>
+            <li>{t('support.bugItemReload')}</li>
           </ul>
           <Alert tone="info">
-            Never include a private key, seed phrase or password in a support message. AREV will never ask for them.
+            {t('support.noSecrets')}
           </Alert>
         </div>
       </Card>
