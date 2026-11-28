@@ -21,8 +21,9 @@ npm run typecheck  # shared, server, web
 | web — comportement | `web/src/test/behaviour.test.tsx` | valeur globale + provenance, absence de bouton sans libellé, filtre de recherche, bannière de simulation, signaux sans recommandation, moteur déterministe, panne fournisseur → « indisponible » sans chiffre inventé, garanties Scam/Whales, langue arabe RTL, accent personnalisé |
 | web — accessibilité | `web/src/test/accessibility.test.tsx` | pour 23 routes : présence d'un `h1`, lien d'évitement, nom accessible sur chaque bouton, étiquette sur chaque champ, attribut `alt` sur chaque image |
 | web — formulaires | `web/src/test/forms.test.tsx` | ouverture réelle des modales (portefeuille, graphiques, support) puis absence de champ non étiqueté, y compris dans les modales |
+| web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **117 tests serveur/shared + 69 tests frontend = 186 tests**.
+Total : **117 tests serveur/shared + 74 tests frontend = 191 tests**.
 
 ## Parcours de bout en bout
 
