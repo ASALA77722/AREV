@@ -16,6 +16,7 @@ npm run typecheck  # shared, server, web
 | server — sécurité | `server/test/security.test.ts` | sel unique, vérification, hachage corrompu, politique de mot de passe, jetons, SHA-256, comparaison à temps constant, unicité des ids |
 | server — actualités | `server/test/news.test.ts` | parsing RSS et Atom, entités, source, dates invalides, flux vide, catégorisation, détection d'actifs avec identifiant unique, déduplication URL/titre/quasi-doublon, tri |
 | server — cohérence | `server/test/alerts.test.ts` | 193 actifs, ids uniques, prix plausibles, `prix × offre ≈ capitalisation`, plafond d'offre, étiquetage synthétique, dominances, bougies valides et croissantes, signaux (métrique, fenêtre, confiance, absence de langage de conseil), actualités datées avec URL, calendrier, baleines sans identité |
+| server — configuration | `server/test/config.test.ts` | résolution du `.env` (répertoire courant puis racine du dépôt) |
 | server — API | `server/test/api.test.ts` | 45 cas : santé, en-têtes de sécurité, enveloppes et provenance, pagination, tri et recherche (8 cas), 404/422, connexion et CSRF (3 cas), sessions, RBAC (4 cas), portefeuille (7 cas dont IDOR et CSV) et sa référence de performance, support (3 cas), intelligence et provenance (3 cas), quota (1 cas), cohérence du jeu de démonstration (prix × offre ≈ capitalisation, aucune valeur absurde) |
 | web — routage | `web/src/test/routes.test.tsx` | les 28 routes rendues dans le vrai routeur avec les vrais providers : aucune erreur console, page non vide, contenu attendu, variante mobile |
 | web — comportement | `web/src/test/behaviour.test.tsx` | valeur globale + provenance, absence de bouton sans libellé, filtre de recherche, bannière de simulation, signaux sans recommandation, moteur déterministe, panne fournisseur → « indisponible » sans chiffre inventé, garanties Scam/Whales, langue arabe RTL, accent personnalisé |
@@ -25,7 +26,23 @@ npm run typecheck  # shared, server, web
 | web — erreurs | `web/src/test/errors.test.tsx` | panne d’API : message visible + action de reprise, catalogue indisponible sans valeur inventée |
 | web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **120 tests serveur/shared + 86 tests frontend = 206 tests**.
+Total : **122 tests serveur/shared + 86 tests frontend = 208 tests**.
+
+## Mise en ligne (préview Arena)
+
+```bash
+cp .env.example .env      # puis renseigner PUBLIC_URL, ADMIN_PASSWORD…
+npm run build && npm start   # un seul processus : SPA + API sur :4000
+```
+
+`server/src/config.ts` lit le `.env` du répertoire courant **puis** celui de la
+racine du dépôt : les scripts npm du workspace démarrent le serveur depuis
+`server/`, un fichier placé à la racine serait sinon ignoré en silence (mode,
+chemins, cookies `Secure` et HSTS restaient aux valeurs de développement).
+
+En production derrière le proxy HTTPS : `TRUST_PROXY=true`, `COOKIE_SECURE=true`,
+`PUBLIC_URL=https://<hôte-public>`. Les valeurs de démonstration restent
+étiquetées `DEMO`/`synthetic` à l'écran, sans exception.
 
 ## Prévisualisation
 

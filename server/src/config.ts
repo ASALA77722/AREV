@@ -5,14 +5,28 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
+const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
+
+/**
+ * Charge le premier `.env` trouvé. Les scripts npm du workspace démarrent le
+ * serveur depuis `server/`, alors que le fichier vit à la racine du dépôt : on
+ * regarde donc le répertoire courant *puis* la racine, sans jamais écraser une
+ * variable déjà définie dans l'environnement.
+ */
+export function dotEnvCandidates(cwd: string = process.cwd(), root: string = REPO_ROOT): string[] {
+  return [resolve(cwd, '.env'), resolve(root, '.env')];
+}
+
 function loadDotEnv(): void {
-  const path = resolve(process.cwd(), '.env');
-  if (!existsSync(path)) return;
-  // Node 22 dispose de process.loadEnvFile.
-  try {
-    (process as unknown as { loadEnvFile: (p: string) => void }).loadEnvFile(path);
-  } catch {
-    /* ignore */
+  const candidates = dotEnvCandidates();
+  for (const path of candidates) {
+    if (!existsSync(path)) continue;
+    try {
+      (process as unknown as { loadEnvFile: (p: string) => void }).loadEnvFile(path);
+    } catch {
+      /* fichier illisible : on continue avec l'environnement courant */
+    }
+    return;
   }
 }
 
@@ -28,7 +42,7 @@ const int = (v: string | undefined, fallback: number): number => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-const rootDir = resolve(import.meta.dirname, '..', '..');
+const rootDir = REPO_ROOT;
 
 export type DataMode = 'live' | 'demo' | 'hybrid';
 
