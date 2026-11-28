@@ -27,6 +27,15 @@ npm run typecheck  # shared, server, web
 
 Total : **120 tests serveur/shared + 86 tests frontend = 206 tests**.
 
+## Prévisualisation
+
+Deux serveurs suffisent : l'API (`npm run dev:server`, port 4000) et Vite
+(`npm run dev:web`, port 5173) qui proxyfie `/api` vers l'API. Vite écoute sur
+`0.0.0.0` et accepte tous les hôtes (`allowedHosts: true`), donc la préview Arena
+fonctionne sans réglage supplémentaire. Le plugin `arev-resolve-ts-from-js` de
+`web/vite.config.ts` résout les imports `./x.js` du paquet partagé vers `x.ts` :
+sans lui, Vite sert l'index HTML à la place du module et la page reste blanche.
+
 ## Parcours de bout en bout
 
 ```bash
