@@ -18,6 +18,10 @@ COPY packages ./packages
 COPY server ./server
 COPY web ./web
 COPY scripts ./scripts
+# Empreinte lisible par /api/health : identifie le code réellement déployé.
+ARG GIT_COMMIT=inconnu
+RUN printf 'export const BUILD = { revision: "%s", builtAt: "%s" };\n' \
+      "$(echo $GIT_COMMIT | cut -c1-7)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > server/src/build-info.ts
 RUN npm run build
 
 # ── Image d'exécution ───────────────────────────────────────────────────────
