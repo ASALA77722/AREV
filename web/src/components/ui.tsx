@@ -305,6 +305,7 @@ export function Skeleton({ height = 14, width = '100%', radius = 6 }: { height?:
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = usePrefs();
   return (
     <div className="alert alert--danger" role="alert">
       <XCircle size={15} />
@@ -312,7 +313,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
         <div>{message}</div>
         {onRetry ? (
           <button className="btn btn--sm btn--danger" style={{ marginTop: 8 }} onClick={onRetry}>
-            Retry
+            {t('common.retry')}
           </button>
         ) : null}
       </div>

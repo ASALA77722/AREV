@@ -160,6 +160,13 @@ export default function PortfolioPage() {
 
       {portfolios.loading ? (
         <Skeleton height={140} />
+      ) : portfolios.error && !active ? (
+        <EmptyState
+          icon={<Wallet size={24} />}
+          title={t('common.error')}
+          description={portfolios.error.message}
+          action={<Button variant="secondary" size="sm" onClick={() => portfolios.refetch()}>{t('common.retry')}</Button>}
+        />
       ) : !active ? (
         <EmptyState
           icon={<Wallet size={24} />}
@@ -169,6 +176,13 @@ export default function PortfolioPage() {
         />
       ) : summary.loading && !s ? (
         <Skeleton height={200} />
+      ) : summary.error && !s ? (
+        <EmptyState
+          icon={<Wallet size={24} />}
+          title={t('common.error')}
+          description={summary.error.message}
+          action={<Button variant="secondary" size="sm" onClick={() => summary.refetch()}>{t('common.retry')}</Button>}
+        />
       ) : s ? (
         <>
           <div className="grid grid--kpi" style={{ marginBottom: 16 }}>
@@ -233,7 +247,7 @@ export default function PortfolioPage() {
                     <thead>
                       <tr>
                         <th>{t('common.asset')}</th>
-                        <th>Qty</th>
+                        <th>{t('portfolio.quantity')}</th>
                         <th>{t('common.avgCost')}</th>
                         <th>{t('common.price')}</th>
                         <th>{t('common.value')}</th>
@@ -327,9 +341,9 @@ export default function PortfolioPage() {
                       <th>{t('common.date')}</th>
                       <th>{t('common.asset')}</th>
                       <th>{t('common.side')}</th>
-                      <th>Qty</th>
+                      <th>{t('portfolio.quantity')}</th>
                       <th>{t('common.price')}</th>
-                      <th>Fee</th>
+                      <th>{t('portfolio.feeColumn')}</th>
                       <th>{t('common.total')}</th>
                     </tr>
                   </thead>

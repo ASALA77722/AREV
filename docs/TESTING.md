@@ -22,9 +22,10 @@ npm run typecheck  # shared, server, web
 | web — accessibilité | `web/src/test/accessibility.test.tsx` | pour 23 routes : présence d'un `h1`, lien d'évitement, nom accessible sur chaque bouton, étiquette sur chaque champ, attribut `alt` sur chaque image |
 | web — formulaires | `web/src/test/forms.test.tsx` | ouverture réelle des modales (portefeuille, graphiques, support) puis absence de champ non étiqueté, y compris dans les modales |
 | web — navigation mobile | `web/src/test/mobile-drawer.test.tsx` | tiroir mobile : ouverture, focus piégé, fermeture par Échap, verrouillage du défilement, accès aux routes secondaires |
+| web — erreurs | `web/src/test/errors.test.tsx` | panne d’API : message visible + action de reprise, catalogue indisponible sans valeur inventée |
 | web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **120 tests serveur/shared + 82 tests frontend = 202 tests**.
+Total : **120 tests serveur/shared + 84 tests frontend = 204 tests**.
 
 ## Parcours de bout en bout
 

@@ -31,6 +31,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 };
 
 const en = {
+  'portfolio.feeColumn': "Fee",
   'radar.change24hAbove': "24h change above (%)",
   'radar.change24hBelow': "24h change below (%)",
   'radar.volumeAbove': "24h volume above",
@@ -572,6 +573,7 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const fr: Dict = {
+  'portfolio.feeColumn': "Frais",
   'radar.change24hAbove': "Variation 24 h au-dessus de (%)",
   'radar.change24hBelow': "Variation 24 h en dessous de (%)",
   'radar.volumeAbove': "Volume 24 h au-dessus de",
@@ -1111,6 +1113,7 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'portfolio.feeColumn': "Comisión",
   'radar.change24hAbove': "Cambio 24 h por encima de (%)",
   'radar.change24hBelow': "Cambio 24 h por debajo de (%)",
   'radar.volumeAbove': "Volumen 24 h por encima de",
@@ -1650,6 +1653,7 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'portfolio.feeColumn': "Gebühr",
   'radar.change24hAbove': "24h-Änderung über (%)",
   'radar.change24hBelow': "24h-Änderung unter (%)",
   'radar.volumeAbove': "24h-Volumen über",
@@ -2189,6 +2193,7 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'portfolio.feeColumn': "Commissione",
   'radar.change24hAbove': "Variazione 24h sopra (%)",
   'radar.change24hBelow': "Variazione 24h sotto (%)",
   'radar.volumeAbove': "Volume 24h sopra",
@@ -2728,6 +2733,7 @@ const it: Dict = {
 };
 
 const pt: Dict = {
+  'portfolio.feeColumn': "Taxa",
   'radar.change24hAbove': "Variação 24 h acima de (%)",
   'radar.change24hBelow': "Variação 24 h abaixo de (%)",
   'radar.volumeAbove': "Volume 24 h acima de",
@@ -3267,6 +3273,7 @@ const pt: Dict = {
 };
 
 const hy: Dict = {
+  'portfolio.feeColumn': "Միջնորդավճար",
   'radar.change24hAbove': "24-ժամյա փոփոխությունը բարձր է (%)",
   'radar.change24hBelow': "24-ժամյա փոփոխությունը ցածր է (%)",
   'radar.volumeAbove': "24-ժամյա ծավալը բարձր է",
@@ -3806,6 +3813,7 @@ const hy: Dict = {
 };
 
 const ar: Dict = {
+  'portfolio.feeColumn': "الرسوم",
   'radar.change24hAbove': "تغيّر 24 ساعة أعلى من (٪)",
   'radar.change24hBelow': "تغيّر 24 ساعة أدنى من (٪)",
   'radar.volumeAbove': "حجم 24 ساعة أعلى من",
@@ -4345,6 +4353,7 @@ const ar: Dict = {
 };
 
 const ru: Dict = {
+  'portfolio.feeColumn': "Комиссия",
   'radar.change24hAbove': "Изменение за 24 ч выше (%)",
   'radar.change24hBelow': "Изменение за 24 ч ниже (%)",
   'radar.volumeAbove': "Объём за 24 ч выше",
