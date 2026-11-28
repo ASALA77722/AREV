@@ -18,7 +18,7 @@ import { formatDateTime, formatRelative } from '@arev/shared';
 import { useApiError, useAuth, usePrefs, useToast } from '../providers/app';
 import { invalidate, useCatalog, useQuery } from '../lib/hooks';
 import { api, type Envelope } from '../lib/api';
-import { Alert, Badge, Button, Card, CardHead, EmptyState, Input, ProvenanceTag, Select, Skeleton } from '../components/ui';
+import { Alert, Badge, Button, Card, CardHead, EmptyState, ErrorState, Input, ProvenanceTag, Select, Skeleton } from '../components/ui';
 
 interface AdminUser {
   id: string;
@@ -144,7 +144,9 @@ export default function AdminPage() {
               </div>
             }
           />
-          {users.loading ? (
+          {users.error ? (
+            <ErrorState message={users.error.message} onRetry={users.refetch} />
+          ) : users.loading ? (
             <Skeleton height={120} />
           ) : (
             <div className="table-wrap" style={{ border: 'none' }}>

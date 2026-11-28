@@ -16,6 +16,7 @@ import {
   Card,
   CardHead,
   EmptyState,
+  ErrorState,
   Field,
   Input,
   ProvenanceTag,
@@ -204,6 +205,8 @@ function Tickets({ dateLocale }: { dateLocale: string }) {
 
         {tickets.loading ? (
           <Skeleton height={120} />
+        ) : tickets.error ? (
+          <ErrorState message={tickets.error.message} onRetry={tickets.refetch} />
         ) : (tickets.data ?? []).length === 0 ? (
           <EmptyState icon={<Ticket size={20} />} title={t('support.noTickets')} />
         ) : (
