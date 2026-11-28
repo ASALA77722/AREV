@@ -195,6 +195,18 @@ export default function PortfolioPage() {
               <span className="kpi__label">Fees paid (simulated)</span>
               <span className="kpi__value">{formatCurrency(s.feesPaid, { locale: dateLocale })}</span>
             </Card>
+            <Card className="kpi">
+              <span className="kpi__label">
+                {t('portfolio.benchmark')} · {s.benchmark?.symbol ?? 'BTC'}
+              </span>
+              <span className="kpi__value">
+                {s.benchmark?.returnPct != null ? formatPercent(s.benchmark.returnPct, dateLocale) : '—'}
+              </span>
+              <span className="faint" style={{ fontSize: 11 }}>
+                {s.benchmark ? `${s.benchmark.samples} candles` : t('common.unavailable')} ·{' '}
+                {s.benchmark?.provenance.status ?? '—'}
+              </span>
+            </Card>
           </div>
 
           <div className="grid grid--2">

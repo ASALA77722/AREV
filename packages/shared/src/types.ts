@@ -250,6 +250,23 @@ export interface PortfolioSummary {
   feesPaid: number;
   transactions: PortfolioTransaction[];
   provenance: Provenance;
+  /**
+   * Référence de comparaison « achat-conservation » sur la même période que le
+   * portefeuille (pas une recommandation, uniquement un point de repère).
+   */
+  benchmark?: PortfolioBenchmark | null;
+}
+
+/** Point de repère pour comparer une performance simulée. */
+export interface PortfolioBenchmark {
+  assetId: string;
+  symbol: string;
+  /** Variation en % entre l'ouverture et la dernière bougie disponible. */
+  returnPct: number | null;
+  /** Nombre de bougies utilisées (taille d'échantillon). */
+  samples: number;
+  since: string;
+  provenance: Provenance;
 }
 
 export interface Alert {

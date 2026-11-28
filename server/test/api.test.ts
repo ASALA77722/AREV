@@ -477,3 +477,18 @@ describe('tri et recherche du catalogue', () => {
     for (const item of items) expect(item.verification).toBe('verified');
   });
 });
+
+describe('référence de performance', () => {
+  it('expose un point de repère buy & hold avec sa provenance et son échantillon', async () => {
+    const list = await call('/api/portfolio', { cookie: userCookie });
+    const id = (list.json!.data as Json[])[0].id as string;
+    const { json } = await call(`/api/portfolio/${id}`, { cookie: userCookie });
+    const bench = (json!.data as Json).benchmark as Json;
+    expect(bench).toBeTruthy();
+    expect(bench.symbol).toBe('BTC');
+    expect(typeof bench.returnPct).toBe('number');
+    expect(bench.samples as number).toBeGreaterThan(1);
+    expect((bench.provenance as Json).source).toBeTruthy();
+    expect(new Date(bench.since as string).getTime()).not.toBeNaN();
+  });
+});

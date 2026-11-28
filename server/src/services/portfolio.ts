@@ -3,7 +3,8 @@
  * Aucun dépôt, retrait ou actif réel. Les transactions sont simulées à partir
  * du prix courant fourni par le service de marché, avec frais configurables.
  */
-import type { Portfolio, PortfolioSummary, PortfolioTransaction, Position, Provenance } from '@arev/shared';
+import type {
+  PortfolioBenchmark, Portfolio, PortfolioSummary, PortfolioTransaction, Position, Provenance } from '@arev/shared';
 import { sql } from '../db/index.js';
 import { newId } from '../security/crypto.js';
 
@@ -256,6 +257,35 @@ export function summarize(
     pnlPct: portfolio.initialCash > 0 ? (pnl / portfolio.initialCash) * 100 : 0,
     feesPaid,
     transactions,
+    provenance,
+  };
+}
+
+/**
+ * Rendement « buy & hold » de la référence sur la fenêtre du portefeuille.
+ * Calculé à partir de bougies réelles (ou synthétiques étiquetées) : aucune
+ * valeur n'est inventée si la série est trop courte.
+ */
+export function benchmarkReturn(
+  candles: { time: number; close: number }[],
+  sinceIso: string,
+  assetId: string,
+  symbol: string,
+  provenance: Provenance,
+): PortfolioBenchmark {
+  const since = new Date(sinceIso).getTime() / 1000;
+  const window = candles.filter((c) => c.time >= since);
+  // À défaut d'historique couvrant la création, on utilise la série disponible
+  // et on l'indique via `since` (date réellement utilisée).
+  const series = window.length > 1 ? window : candles;
+  const first = series[0]?.close ?? null;
+  const last = series[series.length - 1]?.close ?? null;
+  return {
+    assetId,
+    symbol,
+    returnPct: first && last ? ((last - first) / first) * 100 : null,
+    samples: series.length,
+    since: new Date((series[0]?.time ?? since) * 1000).toISOString(),
     provenance,
   };
 }

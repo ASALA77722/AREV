@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { HttpError, requireAuth, validate } from '../middleware.js';
-import { getCatalog, priceMap } from '../services/market.js';
+import { getCandles, getCatalog, priceMap } from '../services/market.js';
 import {
+  benchmarkReturn,
   createPortfolio,
   executeTrade,
   getPortfolio,
@@ -46,9 +47,16 @@ portfolioRouter.get('/:id', async (req, res, next) => {
   try {
     const portfolio = getPortfolio(req.session!.userId, req.params.id);
     if (!portfolio) throw new HttpError(404, 'not_found', 'Portfolio not found.');
-    const [{ prices, provenance }, catalog] = await Promise.all([priceMap(), getCatalog({ maxPages: 1 })]);
+    const [{ prices, provenance }, catalog, candles] = await Promise.all([
+      priceMap(),
+      getCatalog({ maxPages: 1 }),
+      getCandles('bitcoin', '1Y'),
+    ]);
     const names = new Map(catalog.assets.map((a) => [a.id, { name: a.name, symbol: a.symbol }]));
     const summary = summarize(portfolio, names, prices, provenance);
+    // Référence « buy & hold » BTC sur la même fenêtre : point de repère, jamais
+    // une recommandation. Les bougies portent leur propre provenance.
+    summary.benchmark = benchmarkReturn(candles.candles, portfolio.createdAt, 'bitcoin', 'BTC', candles.provenance);
     res.json({ data: summary, simulationOnly: true });
   } catch (e) {
     next(e);

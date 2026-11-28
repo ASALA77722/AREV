@@ -3,6 +3,10 @@
 Base : `/api`. Toutes les réponses sont JSON. Les mutations exigent
 `x-csrf-token` (fourni par `POST /auth/login` ou `GET /auth/me`).
 
+> Les chemins de ce document sont complets : `/api/markets/global`,
+> `/api/compare`, `/api/portfolio`, etc. Le tableau ci-dessous omet le préfixe
+> `/api` pour la lisibilité.
+
 ## Enveloppes
 
 Succès :
@@ -62,7 +66,7 @@ Codes HTTP : `200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `422`, `429
 | GET | `/markets/assets/:idOrSymbol` | fiche actif (identifiant unique prioritaire) |
 | GET | `/markets/assets/:id/candles` | bougies `timeframe=1H\|24H\|7D\|30D\|90D\|1Y\|ALL` |
 | GET | `/markets/radar` | signaux d'anomalie (`kind` optionnel) |
-| GET | `/markets/compare` | `ids` (≤ 10, séparés par virgule), `timeframe` |
+| GET | `/compare` | `ids` (≤ 10, séparés par virgule), `timeframe` |
 | GET | `/news` | actualités dédupliquées : `category`, `q`, `refresh=1` |
 | GET | `/events` | calendrier économique |
 | GET | `/whales` | transferts importants (jeu étiqueté selon le mode) |
