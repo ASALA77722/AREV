@@ -31,6 +31,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 };
 
 const en = {
+  'compare.indexedSub': "Indexed to 100 at window start · {timeframe}",
   'support.bugItemUrl': "the URL path where it happened;",
   'support.bugItemExpected': "what you expected vs. what you saw;",
   'support.bugItemEnv': "your browser and device;",
@@ -568,6 +569,7 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const fr: Dict = {
+  'compare.indexedSub': "Base 100 au début de la fenêtre · {timeframe}",
   'support.bugItemUrl': "le chemin de la page où cela s’est produit ;",
   'support.bugItemExpected': "ce que vous attendiez et ce que vous avez vu ;",
   'support.bugItemEnv': "votre navigateur et votre appareil ;",
@@ -1103,6 +1105,7 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'compare.indexedSub': "Base 100 al inicio de la ventana · {timeframe}",
   'support.bugItemUrl': "la ruta donde ocurrió;",
   'support.bugItemExpected': "lo que esperabas y lo que viste;",
   'support.bugItemEnv': "tu navegador y dispositivo;",
@@ -1638,6 +1641,7 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'compare.indexedSub': "Auf 100 indexiert zu Fensterbeginn · {timeframe}",
   'support.bugItemUrl': "den Pfad, an dem es passierte;",
   'support.bugItemExpected': "was Sie erwarteten und was Sie sahen;",
   'support.bugItemEnv': "Ihr Browser und Gerät;",
@@ -2173,6 +2177,7 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'compare.indexedSub': "Base 100 all’inizio della finestra · {timeframe}",
   'support.bugItemUrl': "il percorso in cui è successo;",
   'support.bugItemExpected': "cosa ti aspettavi e cosa hai visto;",
   'support.bugItemEnv': "il tuo browser e dispositivo;",
@@ -2708,6 +2713,7 @@ const it: Dict = {
 };
 
 const pt: Dict = {
+  'compare.indexedSub': "Base 100 no início da janela · {timeframe}",
   'support.bugItemUrl': "o caminho onde aconteceu;",
   'support.bugItemExpected': "o que esperava e o que viu;",
   'support.bugItemEnv': "o seu navegador e dispositivo;",
@@ -3243,6 +3249,7 @@ const pt: Dict = {
 };
 
 const hy: Dict = {
+  'compare.indexedSub': "Հիմք 100՝ պատուհանի սկզբում · {timeframe}",
   'support.bugItemUrl': "այն ուղին, որտեղ դա տեղի է ունեցել.",
   'support.bugItemExpected': "թե ինչ էիք սպասում և ինչ տեսաք.",
   'support.bugItemEnv': "ձեր բրաուզերը և սարքը.",
@@ -3778,6 +3785,7 @@ const hy: Dict = {
 };
 
 const ar: Dict = {
+  'compare.indexedSub': "مرساة عند 100 في بداية النافذة · {timeframe}",
   'support.bugItemUrl': "مسار الصفحة حيث حدث؛",
   'support.bugItemExpected': "ما توقعته وما رأيته؛",
   'support.bugItemEnv': "متصفحك وجهازك؛",
@@ -4313,6 +4321,7 @@ const ar: Dict = {
 };
 
 const ru: Dict = {
+  'compare.indexedSub': "База 100 на начало окна · {timeframe}",
   'support.bugItemUrl': "путь страницы, где это произошло;",
   'support.bugItemExpected': "что вы ожидали и что увидели;",
   'support.bugItemEnv': "ваш браузер и устройство;",

@@ -150,7 +150,7 @@ export default function ComparePage() {
           <Card style={{ marginBottom: 16 }}>
             <CardHead
               title={t('compare.performance')}
-              sub={`Indexed to 100 at window start · ${timeframe}`}
+              sub={t('compare.indexedSub', { timeframe })}
               action={best ? <Badge tone="up">{t('compare.bestPerformer')}: {best.asset.symbol}</Badge> : null}
             />
             {normalized.length > 1 ? (
