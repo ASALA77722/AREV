@@ -241,20 +241,22 @@ export function filterCatalog(assets: AssetWithQuote[], opts: SearchOptions): Pa
     const set = new Set(opts.favorites);
     list = list.filter((a) => set.has(a.id));
   }
-  const dir = opts.dir === 'asc' ? 1 : -1;
   const key = opts.sort ?? 'rank';
+  // Sens par défaut : classement croissant (1, 2, 3…), métriques décroissantes
+  // (capitalisation, volume, variation). `dir` peut inverser ce choix.
+  const dir = opts.dir ? (opts.dir === 'asc' ? 1 : -1) : key === 'rank' ? 1 : -1;
   const sorters: Record<string, (a: AssetWithQuote) => number> = {
     cap: (a) => a.quote?.marketCap ?? -1,
     volume: (a) => a.quote?.volume24h ?? -1,
     price: (a) => a.quote?.price ?? -1,
     change: (a) => a.quote?.change24h ?? -1e9,
-    rank: (a) => -(a.rank ?? 1e9),
+    rank: (a) => a.rank ?? 1e9,
     name: () => 0,
   };
   if (key === 'name') {
     list = [...list].sort((a, b) => a.name.localeCompare(b.name) * dir);
   } else {
-    list = [...list].sort((a, b) => (sorters[key](a) - sorters[key](b)) * (key === 'rank' ? -dir : dir));
+    list = [...list].sort((a, b) => (sorters[key](a) - sorters[key](b)) * dir);
   }
   const total = list.length;
   const page = Math.max(1, opts.page ?? 1);

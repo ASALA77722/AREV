@@ -423,3 +423,57 @@ describe('quotas', () => {
     expect(statuses).toContain(429);
   });
 });
+
+describe('tri et recherche du catalogue', () => {
+  it('trie par défaut selon le classement (BTC en tête)', async () => {
+    const { json } = await call('/api/markets/assets?pageSize=5');
+    const items = (json!.data as { items: { rank: number }[] }).items;
+    expect(items[0].rank).toBe(1);
+    expect(items.map((i) => i.rank)).toEqual([...items.map((i) => i.rank)].sort((a, b) => a - b));
+  });
+
+  it('trie par capitalisation décroissante par défaut', async () => {
+    const { json } = await call('/api/markets/assets?pageSize=5&sort=cap');
+    const caps = (json!.data as { items: { quote: { marketCap: number } | null }[] }).items.map((i) => i.quote?.marketCap ?? 0);
+    expect(caps).toEqual([...caps].sort((a, b) => b - a));
+  });
+
+  it('inverse le sens quand dir=asc est demandé', async () => {
+    const { json } = await call('/api/markets/assets?pageSize=4&sort=cap&dir=asc');
+    const caps = (json!.data as { items: { quote: { marketCap: number } | null }[] }).items.map((i) => i.quote?.marketCap ?? 0);
+    expect(caps).toEqual([...caps].sort((a, b) => a - b));
+  });
+
+  it('recherche par nom complet', async () => {
+    const { json } = await call('/api/markets/assets?q=bitcoin&pageSize=10');
+    const symbols = (json!.data as { items: { symbol: string }[] }).items.map((i) => i.symbol);
+    expect(symbols).toContain('BTC');
+  });
+
+  it('recherche par réseau', async () => {
+    const { json } = await call('/api/markets/assets?q=polygon&pageSize=50');
+    const data = json!.data as { total: number; items: { networks: string[] }[] };
+    expect(data.total).toBeGreaterThan(0);
+    for (const item of data.items) {
+      expect(item.networks.some((n) => n.toLowerCase().includes('polygon'))).toBe(true);
+    }
+  });
+
+  it('recherche par préfixe de symbole', async () => {
+    const { json } = await call('/api/markets/assets?q=so&pageSize=50');
+    const data = json!.data as { items: { symbol: string; name: string }[] };
+    expect(data.items.length).toBeGreaterThan(0);
+  });
+
+  it('renvoie zéro résultat plutôt qu’un catalogue complet pour une requête absurde', async () => {
+    const { json } = await call('/api/markets/assets?q=zzzzzznotacoin');
+    expect((json!.data as { total: number }).total).toBe(0);
+  });
+
+  it('filtre par niveau de vérification', async () => {
+    const { json } = await call('/api/markets/assets?verification=verified&pageSize=250');
+    const items = (json!.data as { items: { verification: string }[] }).items;
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.verification).toBe('verified');
+  });
+});

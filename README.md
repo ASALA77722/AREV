@@ -166,7 +166,7 @@ via `Intl`. Le slogan de marque reste non traduit.
 ## Tests
 
 ```bash
-npm test               # shared + server + web (178 tests)
+npm test               # shared + server + web (186 tests)
 npm run typecheck      # les 3 workspaces
 npm run e2e            # parcours complet sur l'API démarrée
 ```
@@ -174,7 +174,7 @@ npm run e2e            # parcours complet sur l'API démarrée
 | Suite | Fichiers | Contenu |
 |---|---|---|
 | `packages/shared/test` | 1 | formatage, complétude et non-vacuité des 9 dictionnaires (13 tests) |
-| `server/test` | 5 | indicateurs techniques, sécurité crypto, parsing/dédup news, cohérence du catalogue, API d'intégration (96 tests) |
+| `server/test` | 5 | indicateurs techniques, sécurité crypto, parsing/dédup news, cohérence du catalogue, API d'intégration (104 tests) |
 | `web/src/test` | 4 | rendu des 28 routes (avec vraies réponses API capturées), comportements, garanties de conformité, accessibilité et formulaires (69 tests) |
 
 Les tests frontend utilisent des **fixtures capturées depuis le serveur réel**

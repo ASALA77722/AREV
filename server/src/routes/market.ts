@@ -41,7 +41,8 @@ marketRouter.get('/markets/assets', async (req, res, next) => {
     const params = catalogQuery.parse(req.query);
     const catalog = await getCatalog();
     const { filterCatalog } = await import('../services/market.js');
-    const page = filterCatalog(catalog.assets, params);
+    // `q` (paramètre HTTP) alimente `query` (option de filtrage).
+    const page = filterCatalog(catalog.assets, { ...params, query: params.q });
     res.json({ data: page, provenance: catalog.provenance, demo: catalog.demo });
   } catch (e) {
     next(e);

@@ -1,7 +1,6 @@
 import {
   BarChart3,
   BookOpen,
-  Bot,
   Brain,
   CalendarClock,
   Compass,
@@ -108,5 +107,3 @@ export const MOBILE_PRIMARY: { to: string; labelKey: MessageKey; icon: LucideIco
   { to: '/portfolio', labelKey: 'nav.portfolio', icon: Wallet },
   { to: '__menu', labelKey: 'nav.menu', icon: Grid2X2 },
 ];
-
-export { Bot };
