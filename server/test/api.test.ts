@@ -492,3 +492,25 @@ describe('référence de performance', () => {
     expect(new Date(bench.since as string).getTime()).not.toBeNaN();
   });
 });
+
+describe('cohérence du jeu de démonstration', () => {
+  it('prix × offre ≈ capitalisation et aucune capitalisation absurde', async () => {
+    const { json } = await call('/api/markets/assets?pageSize=250&sort=cap&dir=asc', { cookie: userCookie });
+    const items = (json!.data as { items: { symbol: string; quote: Json | null }[] }).items;
+    expect(items.length).toBeGreaterThan(100);
+    for (const a of items) {
+      const q = a.quote;
+      if (!q) continue;
+      const price = q.price as number;
+      const supply = q.circulatingSupply as number;
+      const cap = q.marketCap as number;
+      expect(price, a.symbol).toBeGreaterThan(0);
+      expect(supply, a.symbol).toBeGreaterThan(0);
+      const implied = price * supply;
+      // tolérance de 2 % : la capitalisation est recalculée depuis la même offre
+      expect(Math.abs(implied - cap) / cap, `${a.symbol} incohérent`).toBeLessThan(0.02);
+      // ordre de grandeur : aucune capitalisation sous 100 000 unités
+      expect(cap, `${a.symbol} capitalisation invraisemblable`).toBeGreaterThan(1e5);
+    }
+  });
+});

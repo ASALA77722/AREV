@@ -192,71 +192,71 @@ ApeCoin|APE|NFT|0.065|Ethereum
 Chia|XCH|Infrastructure|0.06|Chia
 Nexus Mutual|NXM|DeFi|0.055|Ethereum
 Kyber Network|KNC|DeFi|0.05|Ethereum
-Yearn Finance|YFI|DeFi|0.045|Ethereum
-SushiSwap|SUSHI|DeFi|0.04|Ethereum
-BarnBridge|BOND|DeFi|0.035|Ethereum
-Celer Network|CELR|Infrastructure|0.03|Ethereum
-Cartesi|CTSI|Infrastructure|0.025|Gaming
-Vulcan Forged|PYR|Gaming|0.02|Polygon
-Illuvium|ILV|Gaming|0.018|Immutable
-Gods Unchained|GODS|Gaming|0.016|Immutable
-Yield Guild Games|YGG|Gaming|0.014|Ethereum
-Star Atlas|ATLAS|Gaming|0.012|Solana
-Ember Sword|EMBER|Gaming|0.01|Immutable
-Hive|HIVE|Infrastructure|0.009|Hive
-Ravencoin|RVN|Bitcoin|0.008|Ravencoin
-DigiByte|DGB|Bitcoin|0.007|DigiByte
-Horizen|ZEN|Bitcoin|0.0065|Horizen
-Komodo|KMD|Bitcoin|0.006|Komodo
-Bytecoin|BCN|Bitcoin|0.0055|Bytecoin
-Firo|FIRO|Bitcoin|0.005|Firo
-Wanchain|WAN|Infrastructure|0.0045|Wanchain
-Aergo|AERGO|Infrastructure|0.004|Aergo
-Elastos|ELA|Infrastructure|0.0035|Elastos
-Ontology|ONT|Infrastructure|0.003|Ontology
-Theta Fuel|TFUEL|Infrastructure|0.0025|Theta
-Energy Web|EWT|Infrastructure|0.002|Energy Web
-RIF|RIF|Infrastructure|0.0018|Rootstock
-Rootstock|RBTC|Bitcoin|0.0016|Rootstock
-Nimiq|NIM|Infrastructure|0.0014|Nimiq
-Handshake|HNS|Infrastructure|0.0012|Handshake
-Namecoin|NMC|Bitcoin|0.001|Namecoin
-Particl|PART|Bitcoin|0.0009|Particl
-Navcoin|NAV|Bitcoin|0.0008|Navcoin
-PIVX|PIVX|Bitcoin|0.0007|PIVX
-Divi|DIVI|Bitcoin|0.0006|Divi
-Bitcoin Diamond|BCD|Bitcoin|0.0005|Bitcoin Diamond
-eCash|XEC|Bitcoin|0.00045|eCash
-Sonic|S|Infrastructure|0.0004|Sonic
-Berachain|BERA|Infrastructure|0.00035|Berachain
-Story|IP|Intelligence artificielle|0.0003|Story
-Movement|MOVE|Infrastructure|0.00028|Movement
-Hyperliquid|HYPE|DeFi|0.00025|Hyperliquid
-Solayer|LAYER|Solana|0.00022|Solana
-Pudgy Penguins|PENGU|NFT|0.0002|Solana
-VIRTUAL|VIRTUAL|Intelligence artificielle|0.00018|Base
-Grass|GRASS|Intelligence artificielle|0.00016|Solana
-AI16Z|AI16Z|Intelligence artificielle|0.00014|Solana
-Zerebro|ZEREBRO|Intelligence artificielle|0.00012|Solana
-GRIFFAIN|GRIFFAIN|Intelligence artificielle|0.0001|Solana
-Arc|ARC|Intelligence artificielle|0.00009|Solana
-AVA|AVA|Intelligence artificielle|0.00008|Solana
-Swarms|SWARMS|Intelligence artificielle|0.00007|Base
-Cookie|COOKIE|Intelligence artificielle|0.00006|Base
-Toshi|TOSHI|Meme coins|0.00005|Base
-Degen|DEGEN|Meme coins|0.000045|Base
-Brett|BRETT|Meme coins|0.00004|Base
-Mog Coin|MOG|Meme coins|0.000035|Ethereum
-Wojak|WOJAK|Meme coins|0.00003|Ethereum
-Turbo|TURBO|Meme coins|0.000025|Ethereum
-Andy|ANDY|Meme coins|0.00002|Ethereum
-Popcat|POPCAT|Meme coins|0.000018|Solana
-dogwifhat|WIF|Meme coins|0.000016|Solana
-Book of Meme|BOME|Meme coins|0.000014|Solana
-Slerf|SLERF|Meme coins|0.000012|Solana
-Myro|MYRO|Meme coins|0.00001|Solana
-Floki|FLOKI|Meme coins|0.000009|Ethereum,BNB Chain
-Baby Doge|BABYDOGE|Meme coins|0.000008|BNB Chain
+Yearn Finance|YFI|DeFi|0.0475843|Ethereum
+SushiSwap|SUSHI|DeFi|0.0452852|Ethereum
+BarnBridge|BOND|DeFi|0.0430973|Ethereum
+Celer Network|CELR|Infrastructure|0.041015|Ethereum
+Cartesi|CTSI|Infrastructure|0.0390334|Gaming
+Vulcan Forged|PYR|Gaming|0.0371475|Polygon
+Illuvium|ILV|Gaming|0.0353527|Immutable
+Gods Unchained|GODS|Gaming|0.0336446|Immutable
+Yield Guild Games|YGG|Gaming|0.0320191|Ethereum
+Star Atlas|ATLAS|Gaming|0.0304721|Solana
+Ember Sword|EMBER|Gaming|0.0289998|Immutable
+Hive|HIVE|Infrastructure|0.0275987|Hive
+Ravencoin|RVN|Bitcoin|0.0262653|Ravencoin
+DigiByte|DGB|Bitcoin|0.0249963|DigiByte
+Horizen|ZEN|Bitcoin|0.0237886|Horizen
+Komodo|KMD|Bitcoin|0.0226392|Komodo
+Bytecoin|BCN|Bitcoin|0.0215454|Bytecoin
+Firo|FIRO|Bitcoin|0.0205045|Firo
+Wanchain|WAN|Infrastructure|0.0195138|Wanchain
+Aergo|AERGO|Infrastructure|0.018571|Aergo
+Elastos|ELA|Infrastructure|0.0176737|Elastos
+Ontology|ONT|Infrastructure|0.0168198|Ontology
+Theta Fuel|TFUEL|Infrastructure|0.0160072|Theta
+Energy Web|EWT|Infrastructure|0.0152338|Energy Web
+RIF|RIF|Infrastructure|0.0144978|Rootstock
+Rootstock|RBTC|Bitcoin|0.0137973|Rootstock
+Nimiq|NIM|Infrastructure|0.0131307|Nimiq
+Handshake|HNS|Infrastructure|0.0124963|Handshake
+Namecoin|NMC|Bitcoin|0.0118925|Namecoin
+Particl|PART|Bitcoin|0.0113179|Particl
+Navcoin|NAV|Bitcoin|0.0107711|Navcoin
+PIVX|PIVX|Bitcoin|0.0102507|PIVX
+Divi|DIVI|Bitcoin|0.00975543|Divi
+Bitcoin Diamond|BCD|Bitcoin|0.0092841|Bitcoin Diamond
+eCash|XEC|Bitcoin|0.00883554|eCash
+Sonic|S|Infrastructure|0.00840865|Sonic
+Berachain|BERA|Infrastructure|0.00800239|Berachain
+Story|IP|Intelligence artificielle|0.00761575|Story
+Movement|MOVE|Infrastructure|0.0072478|Movement
+Hyperliquid|HYPE|DeFi|0.00689762|Hyperliquid
+Solayer|LAYER|Solana|0.00656436|Solana
+Pudgy Penguins|PENGU|NFT|0.0062472|Solana
+VIRTUAL|VIRTUAL|Intelligence artificielle|0.00594537|Base
+Grass|GRASS|Intelligence artificielle|0.00565812|Solana
+AI16Z|AI16Z|Intelligence artificielle|0.00538475|Solana
+Zerebro|ZEREBRO|Intelligence artificielle|0.00512458|Solana
+GRIFFAIN|GRIFFAIN|Intelligence artificielle|0.00487699|Solana
+Arc|ARC|Intelligence artificielle|0.00464136|Solana
+AVA|AVA|Intelligence artificielle|0.00441711|Solana
+Swarms|SWARMS|Intelligence artificielle|0.0042037|Base
+Cookie|COOKIE|Intelligence artificielle|0.0040006|Base
+Toshi|TOSHI|Meme coins|0.00380731|Base
+Degen|DEGEN|Meme coins|0.00362336|Base
+Brett|BRETT|Meme coins|0.0034483|Base
+Mog Coin|MOG|Meme coins|0.00328169|Ethereum
+Wojak|WOJAK|Meme coins|0.00312314|Ethereum
+Turbo|TURBO|Meme coins|0.00297224|Ethereum
+Andy|ANDY|Meme coins|0.00282864|Ethereum
+Popcat|POPCAT|Meme coins|0.00269197|Solana
+dogwifhat|WIF|Meme coins|0.00256191|Solana
+Book of Meme|BOME|Meme coins|0.00243813|Solana
+Slerf|SLERF|Meme coins|0.00232033|Solana
+Myro|MYRO|Meme coins|0.00220823|Solana
+Floki|FLOKI|Meme coins|0.00210154|Ethereum,BNB Chain
+Baby Doge|BABYDOGE|Meme coins|0.002|BNB Chain
 `;
 
 const NETWORK_LABEL: Record<string, string> = {
@@ -393,6 +393,11 @@ const REF_PRICE: Record<string, number> = {
   GRIFFAIN: 0.32, ARC: 0.28, AVA: 0.09, SWARMS: 0.12, COOKIE: 0.18, TOSHI: 0.00042,
   DEGEN: 0.008, S: 0.42, BERA: 4.2, IP: 2.8, MOVE: 0.62, LAYER: 0.85, AI16Z: 0.28,
   SLAYER: 0.85, JTO: 2.4, JUP: 0.85, PYTH: 0.32, WIF2: 1.8, BORG: 0.24, MTL2: 1.1,
+  // Compléments : ces jetons n'avaient pas d'ancrage et dérivaient vers des prix
+  // incohérents avec leur capitalisation (offre dérivée absurde).
+  GT: 20, FLR: 0.028, XDC: 0.07, BEAM: 0.012, RETH: 3800, CORE: 1.2, AKT: 3.5,
+  AGIX: 0.6, EMBER: 0.02, FIRO: 2.4, ONT: 0.22, TFUEL: 0.06, HNS: 0.02, NMC: 2.5,
+  WOJAK: 0.0008, ANDY: 0.00006, SLERF: 0.15, MYRO: 0.06, BABYDOGE: 0.0000000018,
 };
 
 function hashSymbolToHash(symbol: string): number {
@@ -406,7 +411,7 @@ export function demoAssets(): Asset[] {
   return SEEDS.map((s, index) => {
     const id = idFor(s.symbol);
     const verified = s.cap >= 0.3;
-    const insufficient = s.cap < 0.00003;
+    const insufficient = s.cap < 0.005;
     return {
       id,
       providerIds: { coinpaprika: `${id}-demo` },
