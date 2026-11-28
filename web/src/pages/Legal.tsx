@@ -67,7 +67,7 @@ const TERMS: { title: string; body: string }[] = [
 ];
 
 export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
-  const { t } = usePrefs();
+  const { t, prefs } = usePrefs();
   const sections = kind === 'privacy' ? PRIVACY : TERMS;
   return (
     <div style={{ maxWidth: 820 }}>
@@ -76,8 +76,9 @@ export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
       </Link>
       <h1 style={{ marginBottom: 6 }}>{kind === 'privacy' ? t('footer.privacy') : t('footer.terms')}</h1>
       <p className="page-head__sub" style={{ marginBottom: 16 }}>
-        Last updated: {new Date().toISOString().slice(0, 10)} · AREV is an information and education platform.
+        {t('legal.lastUpdated', { date: new Date().toISOString().slice(0, 10) })}
       </p>
+      {prefs.locale !== 'fr' ? <Alert tone="info">{t('content.referenceNotice')}</Alert> : null}
       <Alert tone="warn">
         Ce document est fourni à titre informatif et doit être revu par un conseil juridique avant toute exploitation
         commerciale, notamment au regard du RGPD et des réglementations MiCA.

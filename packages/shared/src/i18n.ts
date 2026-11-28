@@ -31,6 +31,8 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 };
 
 const en = {
+  'legal.lastUpdated': "Last updated: {date} · AREV is an information and education platform.",
+  'content.referenceNotice': "This reference text is authored in French: it is shown untranslated rather than machine-copied.",
   'explorer.explorerKey': "Requires an explorer API key.",
   'explorer.indexerKey': "Requires an indexer API key (e.g. an Esplora instance).",
   'explorer.etherscanKey': "Requires an Etherscan API key.",
@@ -560,6 +562,8 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const fr: Dict = {
+  'legal.lastUpdated': "Dernière mise à jour : {date} · AREV est une plateforme d’information et de pédagogie.",
+  'content.referenceNotice': "Ce texte de référence est rédigé en français ; il n’est pas traduit ici pour ne pas en altérer le sens.",
   'explorer.explorerKey': "Nécessite une clé d’API d’explorateur.",
   'explorer.indexerKey': "Nécessite une clé d’API d’indexeur (par ex. une instance Esplora).",
   'explorer.etherscanKey': "Nécessite une clé d’API Etherscan.",
@@ -1087,6 +1091,8 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'legal.lastUpdated': "Última actualización: {date} · AREV es una plataforma de información y formación.",
+  'content.referenceNotice': "Este texto de referencia está redactado en francés: se muestra sin traducir para no alterar su sentido.",
   'explorer.explorerKey': "Requiere una clave de API de explorador.",
   'explorer.indexerKey': "Requiere una clave de API de indexador (p. ej. una instancia Esplora).",
   'explorer.etherscanKey': "Requiere una clave de API de Etherscan.",
@@ -1614,6 +1620,8 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'legal.lastUpdated': "Zuletzt aktualisiert: {date} · AREV ist eine Informations- und Bildungsplattform.",
+  'content.referenceNotice': "Dieser Referenztext ist französisch verfasst und wird unübersetzt angezeigt, um seinen Sinn nicht zu verfälschen.",
   'explorer.explorerKey': "Erfordert einen Explorer-API-Schlüssel.",
   'explorer.indexerKey': "Erfordert einen Indexer-API-Schlüssel (z. B. eine Esplora-Instanz).",
   'explorer.etherscanKey': "Erfordert einen Etherscan-API-Schlüssel.",
@@ -2141,6 +2149,8 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'legal.lastUpdated': "Ultimo aggiornamento: {date} · AREV è una piattaforma di informazione e formazione.",
+  'content.referenceNotice': "Questo testo di riferimento è redatto in francese: è mostrato non tradotto per non alterarne il senso.",
   'explorer.explorerKey': "Richiede una chiave API di explorer.",
   'explorer.indexerKey': "Richiede una chiave API di indicizzatore (ad es. un’istanza Esplora).",
   'explorer.etherscanKey': "Richiede una chiave API di Etherscan.",
@@ -2668,6 +2678,8 @@ const it: Dict = {
 };
 
 const pt: Dict = {
+  'legal.lastUpdated': "Última atualização: {date} · A AREV é uma plataforma de informação e formação.",
+  'content.referenceNotice': "Este texto de referência está redigido em francês: é mostrado sem tradução para não alterar o sentido.",
   'explorer.explorerKey': "Requer uma chave de API de explorador.",
   'explorer.indexerKey': "Requer uma chave de API de indexador (p. ex. uma instância Esplora).",
   'explorer.etherscanKey': "Requer uma chave de API da Etherscan.",
@@ -3195,6 +3207,8 @@ const pt: Dict = {
 };
 
 const hy: Dict = {
+  'legal.lastUpdated': "Վերջին թարմացումը՝ {date} · AREV-ը տեղեկատվական և կրթական հարթակ է։",
+  'content.referenceNotice': "Այս հղումային տեքստը գրված է ֆրանսերեն և ցուցադրվում է չթարգմանված՝ իմաստը չաղավաղելու համար։",
   'explorer.explorerKey': "Պահանջում է explorer API բանալի։",
   'explorer.indexerKey': "Պահանջում է ինդեքսավորողի API բանալի (օր.՝ Esplora ինստանս)։",
   'explorer.etherscanKey': "Պահանջում է Etherscan API բանալի։",
@@ -3722,6 +3736,8 @@ const hy: Dict = {
 };
 
 const ar: Dict = {
+  'legal.lastUpdated': "آخر تحديث: {date} · AREV منصة معلومات وتعليم.",
+  'content.referenceNotice': "هذا النص المرجعي مكتوب بالفرنسية ويُعرض دون ترجمة حتى لا يتحوّل معناه.",
   'explorer.explorerKey': "يتطلب مفتاح API لمستكشف.",
   'explorer.indexerKey': "يتطلب مفتاح API لمفهرس (مثل نسخة Esplora).",
   'explorer.etherscanKey': "يتطلب مفتاح API من Etherscan.",
@@ -4249,6 +4265,8 @@ const ar: Dict = {
 };
 
 const ru: Dict = {
+  'legal.lastUpdated': "Обновлено: {date} · AREV — информационно-образовательная платформа.",
+  'content.referenceNotice': "Этот справочный текст написан по-французски и показан без перевода, чтобы не исказить смысл.",
   'explorer.explorerKey': "Требуется API-ключ обозревателя.",
   'explorer.indexerKey': "Требуется API-ключ индексатора (напр. инстанс Esplora).",
   'explorer.etherscanKey': "Требуется API-ключ Etherscan.",

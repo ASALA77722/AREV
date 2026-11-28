@@ -35,7 +35,7 @@ const SECTIONS = [
 ];
 
 export default function DocsPage() {
-  const { t } = usePrefs();
+  const { t, prefs } = usePrefs();
   return (
     <div style={{ maxWidth: 900 }}>
       <div className="page-head">
@@ -43,6 +43,7 @@ export default function DocsPage() {
           <span className="eyebrow">{t('footer.docs')}</span>
           <h1 style={{ marginTop: 6 }}>{t('footer.docs')}</h1>
           <p className="page-head__sub">{t('docs.subtitle')}</p>
+          {prefs.locale !== 'fr' ? <Alert tone="info">{t('content.referenceNotice')}</Alert> : null}
         </div>
       </div>
       <Alert tone="info">

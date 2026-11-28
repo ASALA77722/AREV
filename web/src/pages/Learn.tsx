@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, CheckCircle2, GraduationCap, HelpCircle, RotateCcw, Search, XCircle } from 'lucide-react';
 import { usePrefs } from '../providers/app';
-import { Badge, Button, Card, CardHead, Chip, EmptyState, Input, Segmented, Tabs } from '../components/ui';
+import { Alert, Badge, Button, Card, CardHead, Chip, EmptyState, Input, Segmented, Tabs } from '../components/ui';
 
 type Tab = 'lessons' | 'glossary' | 'quiz' | 'paths';
 
@@ -198,7 +198,7 @@ const PATHS = [
 ] as const;
 
 export default function LearnPage() {
-  const { t } = usePrefs();
+  const { t, prefs } = usePrefs();
   const [tab, setTab] = useState<Tab>('lessons');
   const [level, setLevel] = useState<'all' | 'beginner' | 'intermediate' | 'advanced'>('all');
   const [search, setSearch] = useState('');
@@ -228,6 +228,7 @@ export default function LearnPage() {
           <span className="eyebrow">{t('nav.explore')}</span>
           <h1 style={{ marginTop: 6 }}>{t('learn.title')}</h1>
           <p className="page-head__sub">{t('learn.subtitle')}</p>
+          {prefs.locale !== 'fr' ? <Alert tone="info">{t('content.referenceNotice')}</Alert> : null}
         </div>
         <div className="page-head__actions">
           <Segmented
