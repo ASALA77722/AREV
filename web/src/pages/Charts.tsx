@@ -8,11 +8,23 @@ import { useSearchParams } from 'react-router-dom';
 import { Maximize2, Minimize2, Save, Search } from 'lucide-react';
 import { TIMEFRAMES, formatCurrency, type AssetWithQuote, type Timeframe } from '@arev/shared';
 import { usePrefs, useAuth, useToast } from '../providers/app';
-import { useCandles, useCatalog, invalidate } from '../lib/hooks';
+import { useCandles, useCatalog, invalidate, useQuery } from '../lib/hooks';
 import { api, qs, type Envelope } from '../lib/api';
 import { Chart, DEFAULT_INDICATORS, type ChartKind, type IndicatorFlags } from '../components/Chart';
 import { AssetLogo, ChangeText, PriceCell } from '../components/market';
-import { Alert, Button, Card, CardHead, EmptyState, Field, Input, Modal, ProvenanceTag, Segmented, Skeleton } from '../components/ui';
+import { Alert, Badge, Button, Card, CardHead, EmptyState, Field, Input, Modal, ProvenanceTag, Segmented, Skeleton } from '../components/ui';
+
+interface SavedChartConfig {
+  id: string;
+  name: string;
+  payload: {
+    assetId?: string;
+    timeframe?: Timeframe;
+    kind?: ChartKind;
+    indicators?: Partial<IndicatorFlags>;
+  };
+  created_at?: string;
+}
 
 const INDICATOR_LABELS: [keyof IndicatorFlags, string][] = [
   ['volume', 'Volume'],
@@ -47,6 +59,26 @@ export default function ChartsPage() {
   );
   const candles = useCandles(assetId, timeframe);
 
+  /**
+   * Configurations sauvegardées côté serveur (compte requis). Elles sont
+   * réellement relues à l'affichage : sauvegarder puis recharger la page
+   * restitue la configuration.
+   */
+  const saved = useQuery<SavedChartConfig[]>(
+    user ? 'chart-configs' : null,
+    () => api.get<Envelope<SavedChartConfig[]>>('/api/chart-configs'),
+    { staleMs: 15_000 },
+  );
+
+  const applyConfig = (cfg: SavedChartConfig) => {
+    const p = cfg.payload;
+    if (p.assetId) setAssetId(p.assetId);
+    if (p.timeframe) setTimeframe(p.timeframe);
+    if (p.kind) setKind(p.kind);
+    if (p.indicators) setIndicators({ ...DEFAULT_INDICATORS, ...p.indicators });
+    push({ kind: 'info', title: t('charts.loadConfig'), message: cfg.name });
+  };
+
   useEffect(() => {
     const next = new URLSearchParams(params);
     next.set('asset', assetId);
@@ -75,6 +107,8 @@ export default function ChartsPage() {
       push({ kind: 'success', title: t('charts.saveConfig'), message: configName || assetId });
       setSaveOpen(false);
       setConfigName('');
+      invalidate('chart-configs');
+      saved.refetch();
     } catch (err) {
       push({ kind: 'error', title: t('common.error'), message: (err as Error).message });
     }
@@ -186,6 +220,52 @@ export default function ChartsPage() {
             <strong>DEMO</strong> — {t('common.synthetic')}. {t('charts.noHistory')} (no external provider reachable).
           </Alert>
         ) : null}
+      </Card>
+
+      <Card style={{ marginTop: 14 }}>
+        <CardHead
+          title={t('charts.savedConfigs')}
+          icon={<Save size={15} />}
+          sub={user ? undefined : t('common.signIn')}
+        />
+        {!user ? (
+          <p className="faint" style={{ fontSize: 12 }}>
+            {t('common.signIn')} — {t('charts.saveConfig')}
+          </p>
+        ) : saved.loading && !saved.data ? (
+          <Skeleton height={54} />
+        ) : (saved.data ?? []).length === 0 ? (
+          <EmptyState title={t('charts.noSavedConfigs')} />
+        ) : (
+          <div className="stack" style={{ gap: 6 }}>
+            {(saved.data ?? []).map((cfg) => (
+              <div key={cfg.id} className="row" style={{ gap: 8, fontSize: 12 }}>
+                <span style={{ fontWeight: 500 }}>{cfg.name}</span>
+                <Badge tone="neutral">{cfg.payload.timeframe ?? '—'}</Badge>
+                <Badge tone="neutral">{cfg.payload.kind ?? 'candles'}</Badge>
+                <span className="spacer" />
+                <Button size="sm" variant="secondary" onClick={() => applyConfig(cfg)}>
+                  {t('charts.loadConfig')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={async () => {
+                    try {
+                      await api.del(`/api/chart-configs/${cfg.id}`);
+                      invalidate('chart-configs');
+                      saved.refetch();
+                    } catch (err) {
+                      push({ kind: 'error', title: t('common.error'), message: (err as Error).message });
+                    }
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
 
       <AssetPicker

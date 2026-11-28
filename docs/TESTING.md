@@ -20,8 +20,9 @@ npm run typecheck  # shared, server, web
 | web — routage | `web/src/test/routes.test.tsx` | les 28 routes rendues dans le vrai routeur avec les vrais providers : aucune erreur console, page non vide, contenu attendu, variante mobile |
 | web — comportement | `web/src/test/behaviour.test.tsx` | valeur globale + provenance, absence de bouton sans libellé, filtre de recherche, bannière de simulation, signaux sans recommandation, moteur déterministe, panne fournisseur → « indisponible » sans chiffre inventé, garanties Scam/Whales, langue arabe RTL, accent personnalisé |
 | web — accessibilité | `web/src/test/accessibility.test.tsx` | pour 23 routes : présence d'un `h1`, lien d'évitement, nom accessible sur chaque bouton, étiquette sur chaque champ, attribut `alt` sur chaque image |
+| web — formulaires | `web/src/test/forms.test.tsx` | ouverture réelle des modales (portefeuille, graphiques, support) puis absence de champ non étiqueté, y compris dans les modales |
 
-Total : **109 tests serveur/shared + 63 tests frontend = 172 tests**.
+Total : **109 tests serveur/shared + 69 tests frontend = 178 tests**.
 
 ## Fixtures
 
