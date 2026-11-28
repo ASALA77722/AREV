@@ -269,7 +269,7 @@
   line-height: 1.6;
 }
 .select {
-  padding-right: 32px;
+  padding-inline-end: 32px;
   background-image: linear-gradient(45deg, transparent 50%, var(--text-faint) 50%),
     linear-gradient(135deg, var(--text-faint) 50%, transparent 50%);
   background-position: calc(100% - 17px) 16px, calc(100% - 12px) 16px;
@@ -313,7 +313,7 @@
   content: '';
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -326,6 +326,11 @@
 }
 .switch[aria-checked='true']::after {
   transform: translateX(18px);
+}
+
+/* En écriture droite-à-gauche, le curseur se déplace vers la gauche. */
+[dir='rtl'] .switch[aria-checked='true']::after {
+  transform: translateX(-18px);
   background: var(--accent);
 }
 
@@ -476,7 +481,7 @@
   top: 0;
   z-index: 2;
   background: var(--surface);
-  text-align: right;
+  text-align: end;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -488,8 +493,8 @@
   user-select: none;
 }
 .table thead th:first-child {
-  text-align: left;
-  padding-left: 16px;
+  text-align: start;
+  padding-inline-start: 16px;
 }
 .table thead th.sortable {
   cursor: pointer;
@@ -500,20 +505,20 @@
 }
 .table thead th .sort-ind {
   display: inline-block;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   color: var(--accent);
   font-size: 9px;
 }
 .table tbody td {
   padding: 10px 12px;
-  text-align: right;
+  text-align: end;
   border-bottom: 1px solid var(--line-soft);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .table tbody td:first-child {
-  text-align: left;
-  padding-left: 16px;
+  text-align: start;
+  padding-inline-start: 16px;
 }
 .table tbody tr {
   transition: background var(--dur-1);
@@ -651,7 +656,7 @@
 .progress-line {
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 2px;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent-glow);
@@ -710,7 +715,7 @@
 .toasts {
   position: fixed;
   bottom: 20px;
-  right: 20px;
+  inset-inline-end: 20px;
   z-index: 120;
   display: flex;
   flex-direction: column;
@@ -883,7 +888,7 @@
 .keyval dd {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 .risk-meter {
   height: 6px;
@@ -897,9 +902,12 @@
 }
 .note-box {
   padding: 10px 12px;
-  border-left: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--accent);
   background: var(--accent-soft);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: var(--r-sm);
+  border-end-end-radius: var(--r-sm);
+  border-end-start-radius: 0;
   font-size: 12px;
   color: var(--text-dim);
   line-height: 1.6;
