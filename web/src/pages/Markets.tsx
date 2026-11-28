@@ -338,7 +338,7 @@ function AssetTableRow({
   onOpen: () => void;
   favorite: boolean;
 }) {
-  const { dateLocale } = usePrefs();
+  const { t, dateLocale } = usePrefs();
   const q = asset.quote;
   return (
     <tr className="is-clickable" onClick={onOpen}>
@@ -350,11 +350,11 @@ function AssetTableRow({
             <span className="cell-asset__name">
               {asset.name}
               {asset.verification === 'verified' ? (
-                <span title="Verified" style={{ color: 'var(--accent)', marginLeft: 5, fontSize: 10 }}>
+                <span title={t('markets.verified')} style={{ color: 'var(--accent)', marginLeft: 5, fontSize: 10 }}>
                   ✓
                 </span>
               ) : asset.verification === 'insufficient' ? (
-                <span title="Insufficient data" className="faint" style={{ marginLeft: 5, fontSize: 10 }}>
+                <span title={t('markets.insufficient')} className="faint" style={{ marginLeft: 5, fontSize: 10 }}>
                   ?
                 </span>
               ) : null}

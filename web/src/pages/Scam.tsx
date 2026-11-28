@@ -40,51 +40,51 @@ export default function ScamPage() {
           state: asset.contractAddresses.length === 0 ? 'na' : 'unknown',
           detail:
             asset.contractAddresses.length === 0
-              ? 'No contract address for this asset (native coin or unsupported network).'
-              : `Contract known on ${asset.contractAddresses[0].network}. Source-code verification needs an explorer API key.`,
-          limit: 'Verification status depends on the block explorer; a verified contract can still contain malicious logic.',
+              ? t('scam.noContract')
+              : t('scam.contractKnown', { network: asset.contractAddresses[0].network }),
+          limit: t('scam.explorerDependency'),
         },
         {
           id: 'mint',
           label: t('scam.mintable'),
           state: 'unknown',
-          detail: 'Requires bytecode analysis. No keyed contract-analysis provider is configured.',
-          limit: 'A missing mint function at deployment does not preclude later upgrades via proxy contracts.',
+          detail: t('scam.needsBytecode'),
+          limit: t('scam.upgradeRisk'),
         },
         {
           id: 'freeze',
           label: t('scam.freezable'),
           state: 'unknown',
-          detail: 'Requires bytecode analysis of transfer hooks and role permissions.',
-          limit: 'Even without explicit freeze functions, owner-controlled blacklists can block transfers.',
+          detail: t('scam.needsTransferAnalysis'),
+          limit: t('scam.blacklistRisk'),
         },
         {
           id: 'holders',
           label: t('scam.holderConcentration'),
           state: 'unknown',
-          detail: 'Requires an on-chain holder indexer. AREV does not estimate distribution.',
-          limit: 'Concentration among exchange wallets is normal and can look like whale concentration.',
+          detail: t('scam.needsHolderIndex'),
+          limit: t('scam.exchangeConcentration'),
         },
         {
           id: 'liquidity',
           label: t('scam.liquidity'),
           state: asset.networks.some((n) => ['Ethereum', 'Solana', 'Base', 'BNB Chain'].includes(n)) ? 'unknown' : 'na',
-          detail: 'Liquidity pools require DEX indexing (GeckoTerminal-style provider).',
-          limit: 'Liquidity can be withdrawn at any time by the pool owner unless locked and verifiable.',
+          detail: t('scam.needsDexIndex'),
+          limit: t('scam.liquidityWithdrawRisk'),
         },
         {
           id: 'audit',
           label: t('scam.audits'),
           state: 'unknown',
-          detail: 'Only publicly published and verifiable audits are listed. None referenced here.',
-          limit: 'An audit is a point-in-time review, never a guarantee.',
+          detail: t('scam.auditsPublishedOnly'),
+          limit: t('scam.auditNotGuarantee'),
         },
         {
           id: 'official',
           label: t('scam.official'),
           state: asset.links?.website ? 'pass' : 'unknown',
-          detail: asset.links?.website ?? 'No official link referenced by the provider.',
-          limit: 'An official website can itself be compromised or impersonated.',
+          detail: asset.links?.website ?? t('scam.noOfficialLink'),
+          limit: t('scam.officialSiteRisk'),
         },
       ]
     : [];
@@ -161,7 +161,7 @@ export default function ScamPage() {
                     )}
                     <span style={{ fontWeight: 500, fontSize: 12.5, flex: 1 }}>{c.label}</span>
                     <Badge tone={c.state === 'pass' ? 'up' : c.state === 'fail' ? 'down' : c.state === 'unknown' ? 'warn' : 'neutral'}>
-                      {c.state === 'unknown' ? 'not available' : c.state === 'na' ? 'n/a' : c.state}
+                      {c.state === 'unknown' ? t('scam.notAvailable') : c.state === 'na' ? t('scam.na') : c.state}
                     </Badge>
                   </div>
                   <p style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.6 }}>{c.detail}</p>

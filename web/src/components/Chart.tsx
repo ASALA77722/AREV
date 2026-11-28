@@ -5,6 +5,7 @@
  * · Adapté au tactile (zoom/déplacement natifs) et au plein écran.
  */
 import { useEffect, useRef, useState } from 'react';
+import { usePrefs } from '../providers/app';
 import {
   createChart,
   ColorType,
@@ -168,6 +169,7 @@ export function Chart({
   const extraSeriesRef = useRef<ISeriesApi<'Line' | 'Histogram'>[]>([]);
   const linesRef = useRef<IPriceLine[]>([]);
   const [legend, setLegend] = useState<{ o: number; h: number; l: number; c: number; v: number; t: number } | null>(null);
+  const { t } = usePrefs();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -436,7 +438,7 @@ export function Chart({
               <span className="hide-sm">V {legend.v >= 1e6 ? `${(legend.v / 1e6).toFixed(2)}M` : legend.v.toFixed(0)}</span>
             </>
           ) : (
-            <span style={{ opacity: 0.55 }}>Move the cursor over the chart</span>
+            <span style={{ opacity: 0.55 }}>{t('chart.hoverHint')}</span>
           )}
         </div>
       ) : null}

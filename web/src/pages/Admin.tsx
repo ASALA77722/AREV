@@ -97,7 +97,7 @@ export default function AdminPage() {
       <EmptyState
         icon={<ShieldCheck size={24} />}
         title={t('admin.forbidden')}
-        description="This area requires an administrator role. All access attempts are recorded in the audit log."
+        description={t('admin.roleRequired')}
         action={user ? <Link to="/" className="btn btn--secondary btn--sm">{t('error.goHome')}</Link> : <Link to="/auth" className="btn btn--primary btn--sm">{t('common.signIn')}</Link>}
       />
     );
@@ -109,7 +109,7 @@ export default function AdminPage() {
         <div>
           <span className="eyebrow">{t('nav.account')}</span>
           <h1 style={{ marginTop: 6 }}>{t('admin.title')}</h1>
-          <p className="page-head__sub">Users, support, services, audit trail and data quality.</p>
+          <p className="page-head__sub">{t('admin.subtitle')}</p>
         </div>
         <div className="page-head__actions">
           <ProvenanceTag provenance={catalog.provenance} demo={catalog.demo} />
@@ -277,7 +277,7 @@ export default function AdminPage() {
         </Card>
 
         <Card>
-          <CardHead title={t('admin.audit')} icon={<ClipboardList size={15} />} sub="Sensitive actions are recorded server-side" />
+          <CardHead title={t('admin.audit')} icon={<ClipboardList size={15} />} sub={t('admin.sensitiveAudit')} />
           {audit.loading ? (
             <Skeleton height={140} />
           ) : (
@@ -297,7 +297,7 @@ export default function AdminPage() {
       </div>
 
       <Card style={{ marginTop: 16 }}>
-        <CardHead title="Data quality" icon={<BarChart3 size={15} />} sub="Assets without price or with insufficient data" />
+        <CardHead title={t('admin.dataQuality')} icon={<BarChart3 size={15} />} sub={t('admin.dataQualitySub')} />
         <Button
           size="sm"
           variant="secondary"

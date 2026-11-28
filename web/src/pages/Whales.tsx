@@ -42,7 +42,7 @@ export default function WhalesPage() {
       </div>
 
       {query.demo ? (
-        <Alert tone="warn" title="Demo dataset">
+        <Alert tone="warn" title={t('whales.demoTitle')}>
           Whale tracking requires a paid on-chain provider (e.g. a large-transfer feed or a keyed explorer). The rows
           below are synthetic and clearly labelled DEMO — they are not real transactions.
         </Alert>
@@ -68,7 +68,7 @@ export default function WhalesPage() {
           <Select
             value={minValue}
             onChange={(e) => setMinValue(Number(e.target.value))}
-            aria-label="Minimum value"
+            aria-label={t('whales.minValue')}
             style={{ maxWidth: 190, height: 32, fontSize: 12 }}
           >
             {MIN_VALUES.map((v) => (

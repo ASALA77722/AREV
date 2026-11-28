@@ -110,8 +110,10 @@ export const ACCENT_PRESETS: { name: string; value: string }[] = [
 ];
 
 function defaultPrefs(): Preferences {
-  const nav = typeof navigator !== 'undefined' ? navigator.language.slice(0, 2) : 'en';
-  const locale = (Object.keys(DICTIONARIES) as Locale[]).includes(nav as Locale) ? (nav as Locale) : 'en';
+  const nav = typeof navigator !== 'undefined' ? navigator.language.slice(0, 2) : 'fr';
+  // La langue du navigateur est respectée si elle est prise en charge ; sinon
+  // l'application retombe sur le français, sa langue de référence.
+  const locale = (Object.keys(DICTIONARIES) as Locale[]).includes(nav as Locale) ? (nav as Locale) : 'fr';
   const prefersReduced =
     typeof window !== 'undefined' && window.matchMedia
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches

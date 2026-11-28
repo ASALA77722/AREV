@@ -200,7 +200,7 @@ export default function ReplayPage() {
               value={cursor}
               onChange={(e) => setCursor(Number(e.target.value))}
               style={{ width: '100%', accentColor: 'var(--accent)', marginBottom: 10 }}
-              aria-label="Timeline"
+              aria-label={t('replay.play')}
             />
             <div className="row faint" style={{ fontSize: 10.5, justifyContent: 'space-between', marginBottom: 8 }}>
               <span>{formatDateTime(new Date(series[0].time * 1000), dateLocale)}</span>
@@ -222,7 +222,7 @@ export default function ReplayPage() {
             {assetId2 && aligned2 && aligned2.length > 1 ? (
               <div style={{ marginTop: 12 }}>
                 <div className="row" style={{ gap: 6, marginBottom: 6 }}>
-                  <Badge tone="accent">Comparison · indexed to 100</Badge>
+                  <Badge tone="accent">t('replay.comparison')</Badge>
                   <span className="faint" style={{ fontSize: 11 }}>{asset2?.symbol} vs {asset?.symbol}</span>
                 </div>
                 <Chart
@@ -243,7 +243,7 @@ export default function ReplayPage() {
       <Card style={{ marginTop: 14 }}>
         <CardHead title={t('news.title')} sub={current ? `± 36h around ${formatDateTime(new Date(current.time * 1000), dateLocale)}` : ''} icon={<History size={15} />} />
         {periodNews.length === 0 ? (
-          <EmptyState title={t('common.noResults')} description={news.demo ? 'Demo news are timestamped relative to now.' : undefined} />
+          <EmptyState title={t('common.noResults')} description={news.demo ? t('replay.demoNewsNote') : undefined} />
         ) : (
           <div className="stack" style={{ gap: 6 }}>
             {periodNews.map((n) => (

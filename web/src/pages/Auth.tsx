@@ -117,7 +117,7 @@ export default function AuthPage() {
           {mode !== 'forgot' ? (
             <Field
               label={mode === 'reset' ? 'New password' : t('common.password')}
-              hint={mode === 'signup' ? 'At least 10 characters, with a letter and a number or symbol.' : undefined}
+              hint={mode === 'signup' ? t('auth.passwordRule') : undefined}
             >
               <Input
                 type="password"
@@ -132,7 +132,7 @@ export default function AuthPage() {
           ) : null}
 
           {mode === 'reset' ? (
-            <Field label="Reset token" hint="Provided in the reset email.">
+            <Field label={t('auth.resetToken')} hint={t('auth.resetTokenHint')}>
               <Input value={token} onChange={(e) => setToken(e.target.value)} required />
             </Field>
           ) : null}
@@ -170,7 +170,7 @@ export default function AuthPage() {
         <div className="row" style={{ gap: 8 }}>
           <Lock size={14} style={{ color: 'var(--accent)' }} />
           <span style={{ fontSize: 11.5, color: 'var(--text-dim)' }}>
-            Passwords are hashed with scrypt. Sessions use HttpOnly cookies and CSRF tokens.
+            {t('auth.scryptNote')}
           </span>
         </div>
         <div className="row" style={{ gap: 8, marginTop: 8 }}>

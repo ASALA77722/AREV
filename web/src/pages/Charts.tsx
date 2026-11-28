@@ -96,7 +96,7 @@ export default function ChartsPage() {
 
   const saveConfig = async () => {
     if (!user) {
-      push({ kind: 'info', title: t('common.signIn'), message: 'Sign in to save chart configurations.' });
+      push({ kind: 'info', title: t('common.signIn'), message: t('charts.signInSave') });
       return;
     }
     try {
@@ -121,7 +121,7 @@ export default function ChartsPage() {
           <div>
             <span className="eyebrow">{t('nav.tools')}</span>
             <h1 style={{ marginTop: 6 }}>{t('nav.charts')}</h1>
-            <p className="page-head__sub">Candles, line, volumes, RSI, MACD, moving averages, Bollinger, VWAP.</p>
+            <p className="page-head__sub">{t('charts.subtitle')}</p>
           </div>
           <div className="page-head__actions">
             <ProvenanceTag provenance={candles.provenance} demo={candles.demo} />
@@ -284,7 +284,7 @@ export default function ChartsPage() {
           <Button variant="primary" size="sm" onClick={saveConfig}>{t('common.save')}</Button>
         </>
       }>
-        <Field label={t('common.name')} hint={user ? 'Saved to your account.' : 'Sign in required.'}>
+        <Field label={t('common.name')} hint={user ? t('charts.savedToAccount') : t('charts.signInRequired')}>
           <Input value={configName} onChange={(e) => setConfigName(e.target.value)} placeholder={`${asset?.symbol ?? assetId} ${timeframe}`} maxLength={60} />
         </Field>
         <div className="note-box" style={{ marginTop: 12 }}>

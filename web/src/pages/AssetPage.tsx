@@ -245,7 +245,7 @@ export default function AssetPage() {
           </Card>
 
           <Card>
-            <CardHead title={t('markets.change24h')} sub="Magnitude vs peers requires category data" />
+            <CardHead title={t('markets.change24h')} sub={t('asset.peerMagnitude')} />
             <div className="stack" style={{ gap: 14, marginTop: 6 }}>
               {(['1h', '24h', '7d', '30d'] as const).map((label) => {
                 const value = label === '1h' ? q?.change1h : label === '24h' ? q?.change24h : label === '7d' ? q?.change7d : q?.change30d;
@@ -275,7 +275,7 @@ export default function AssetPage() {
           <Card>
             <CardHead title={t('asset.news')} sub={t('news.readSource')} />
             {relatedNews.length === 0 ? (
-              <EmptyState title={t('common.noResults')} description="No article references this asset in the current window." />
+              <EmptyState title={t('common.noResults')} description={t('asset.noNews')} />
             ) : (
               <div className="stack" style={{ gap: 2 }}>
                 {relatedNews.map((n) => (
@@ -360,7 +360,7 @@ export default function AssetPage() {
           )}
           {candles.demo ? (
             <Alert tone="warn">
-              <strong>DEMO data.</strong> {t('charts.noHistory')} — {t('common.synthetic')}.
+              <strong>{t('asset.demoBadge')}</strong> {t('charts.noHistory')} — {t('common.synthetic')}.
             </Alert>
           ) : null}
         </Card>
@@ -397,7 +397,7 @@ export default function AssetPage() {
             <CardHead title={t('asset.holders')} />
             <EmptyState
               title={t('common.unavailable')}
-              description="Holder distribution requires an on-chain indexing provider. AREV never estimates it."
+              description={t('asset.holdersUnavailable')}
             />
             <div className="note-box">
               {t('asset.noData')} — AREV ne remplace jamais une donnée indisponible par une valeur estimée.
@@ -446,11 +446,12 @@ function Stat({ label, value, sub, extra }: { label: string; value: React.ReactN
 }
 
 function CopyButton({ value }: { value: string }) {
+  const { t } = usePrefs();
   const [copied, setCopied] = useState(false);
   return (
     <button
       className="btn btn--ghost btn--sm btn--icon"
-      aria-label="Copy"
+      aria-label={t('common.copy')}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
@@ -478,7 +479,7 @@ function SecurityTab({ assetId, symbol }: { assetId: string; symbol: string }) {
         <CardHead title={t('scam.title')} icon={<ShieldAlert size={15} />} sub={symbol} />
         <div className="stack" style={{ gap: 10 }}>
           <button className="btn btn--outline btn--sm" onClick={() => setChecked(true)} disabled={checked}>
-            {checked ? <Check size={13} /> : null} {checked ? 'Check completed' : 'Run available checks'}
+            {checked ? <Check size={13} /> : null} {checked ? t('asset.checkDone') : t('asset.runChecks')}
           </button>
           {!checked ? (
             <p className="faint" style={{ fontSize: 12 }}>
@@ -486,11 +487,11 @@ function SecurityTab({ assetId, symbol }: { assetId: string; symbol: string }) {
             </p>
           ) : (
             <>
-              <RiskRow label={t('scam.contractVerified')} state={hasContract ? 'unknown' : 'na'} detail={hasContract ? 'Contract address known; source verification requires an explorer API.' : 'No contract address for this network.'} />
-              <RiskRow label={t('scam.mintable')} state="unknown" detail="Requires bytecode analysis — not available for this asset." />
-              <RiskRow label={t('scam.freezable')} state="unknown" detail="Requires bytecode analysis — not available for this asset." />
-              <RiskRow label={t('scam.holderConcentration')} state="unknown" detail="Requires on-chain holder indexing." />
-              <RiskRow label={t('scam.liquidity')} state="unknown" detail="Requires DEX pool indexing (GeckoTerminal key)." />
+              <RiskRow label={t('scam.contractVerified')} state={hasContract ? 'unknown' : 'na'} detail={hasContract ? t('scam.explorerDependency') : t('scam.noContract')} />
+              <RiskRow label={t('scam.mintable')} state="unknown" detail={t('asset.needsBytecode')} />
+              <RiskRow label={t('scam.freezable')} state="unknown" detail={t('asset.needsBytecode')} />
+              <RiskRow label={t('scam.holderConcentration')} state="unknown" detail={t('asset.needsHolderIndex')} />
+              <RiskRow label={t('scam.liquidity')} state="unknown" detail={t('asset.needsDexIndex')} />
             </>
           )}
         </div>

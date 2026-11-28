@@ -93,10 +93,10 @@ export function Shell() {
   return (
     <div className="app" data-collapsed={collapsed && !isMobile}>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('shell.skip')}
       </a>
       {!isMobile ? (
-        <aside className="sidebar" aria-label="Main navigation">
+        <aside className="sidebar" aria-label={t('shell.mainNav')}>
           <Link to="/" className="sidebar__brand" aria-label="AREV home">
             <span className="brand-mark" style={{ color: 'var(--accent)' }}>
               <SunMark size={22} ring={false} />
@@ -130,9 +130,9 @@ export function Shell() {
             <div style={{ padding: '0 12px 6px' }}>
               <ProvenanceTag provenance={providers.data?.[0] ? undefined : null} demo={downProviders.length > 0} compact />
             </div>
-            <button className="collapse-btn" onClick={toggleCollapse} aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}>
+            <button className="collapse-btn" onClick={toggleCollapse} aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}>
               {collapsed ? <ChevronsRight size={15} /> : <ChevronsLeft size={15} />}
-              <span>Collapse</span>
+              <span>{t('nav.collapse')}</span>
             </button>
           </div>
         </aside>
@@ -203,7 +203,7 @@ export function Shell() {
       </div>
 
       {isMobile ? (
-        <nav className="tabbar" aria-label="Primary">
+        <nav className="tabbar" aria-label={t('shell.primaryNav')}>
           <div className="tabbar__inner">
             {MOBILE_PRIMARY.map((item) => {
               if (item.to === '__menu') {

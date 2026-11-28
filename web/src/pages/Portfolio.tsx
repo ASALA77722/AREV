@@ -79,7 +79,7 @@ export default function PortfolioPage() {
         <EmptyState
           icon={<Wallet size={24} />}
           title={t('common.signIn')}
-          description="Your virtual portfolios are linked to your account so they persist across sessions. No real money, ever."
+          description={t('portfolio.accountNote')}
           action={
             <div className="row">
               <Link to="/auth" className="btn btn--primary btn--sm">{t('common.signIn')}</Link>
@@ -192,7 +192,7 @@ export default function PortfolioPage() {
               </span>
             </Card>
             <Card className="kpi">
-              <span className="kpi__label">Fees paid (simulated)</span>
+              <span className="kpi__label">{t('portfolio.feesPaid')}</span>
               <span className="kpi__value">{formatCurrency(s.feesPaid, { locale: dateLocale })}</span>
             </Card>
             <Card className="kpi">
@@ -226,17 +226,17 @@ export default function PortfolioPage() {
                 }
               />
               {s.positions.length === 0 ? (
-                <EmptyState icon={<Coins size={20} />} title={t('portfolio.noPositions')} description="Use Simulated buy to add a position." />
+                <EmptyState icon={<Coins size={20} />} title={t('portfolio.noPositions')} description={t('portfolio.addPositionHint')} />
               ) : (
                 <div className="table-wrap" style={{ border: 'none' }}>
                   <table className="table" style={{ minWidth: 520 }}>
                     <thead>
                       <tr>
-                        <th>Asset</th>
+                        <th>{t('common.asset')}</th>
                         <th>Qty</th>
-                        <th>Avg cost</th>
-                        <th>Price</th>
-                        <th>Value</th>
+                        <th>{t('common.avgCost')}</th>
+                        <th>{t('common.price')}</th>
+                        <th>{t('common.value')}</th>
                         <th>P/L</th>
                       </tr>
                     </thead>
@@ -302,7 +302,7 @@ export default function PortfolioPage() {
                   ))}
                   <div className="row" style={{ fontSize: 12 }}>
                     <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--text-faint)' }} />
-                    <span>Cash</span>
+                    <span>{t('portfolio.cash')}</span>
                     <span className="spacer" />
                     <span className="mono faint">{s.totalValue > 0 ? ((s.cash / s.totalValue) * 100).toFixed(1) : '0'}%</span>
                   </div>
@@ -324,13 +324,13 @@ export default function PortfolioPage() {
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Asset</th>
-                      <th>Side</th>
+                      <th>{t('common.date')}</th>
+                      <th>{t('common.asset')}</th>
+                      <th>{t('common.side')}</th>
                       <th>Qty</th>
-                      <th>Price</th>
+                      <th>{t('common.price')}</th>
                       <th>Fee</th>
-                      <th>Total</th>
+                      <th>{t('common.total')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -433,10 +433,10 @@ function CreatePortfolioModal({ open, onClose, onCreated }: { open: boolean; onC
         <Field label={t('common.name')}>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
         </Field>
-        <Field label={t('portfolio.cash')} hint="Virtual only.">
+        <Field label={t('portfolio.cash')} hint={t('portfolio.virtualOnly')}>
           <Input type="number" min={0} value={cash} onChange={(e) => setCash(e.target.value)} />
         </Field>
-        <Field label={t('portfolio.fee')} hint="0–500 basis points (1 bp = 0.01%).">
+        <Field label={t('portfolio.fee')} hint={t('portfolio.feeHint')}>
           <Input type="number" min={0} max={500} value={feeBps} onChange={(e) => setFeeBps(e.target.value)} />
         </Field>
       </div>
@@ -514,7 +514,7 @@ function TradeModal({
         </Field>
         <div className="card" style={{ background: 'var(--surface-2)', padding: 11 }}>
           <div className="row" style={{ fontSize: 12 }}>
-            <span className="faint">Estimated total</span>
+            <span className="faint">{t('common.estimatedTotal')}</span>
             <span className="spacer" />
             <span className="mono">
               {asset?.quote?.price != null && Number(qty) > 0
@@ -569,7 +569,7 @@ function ScenarioModal({ portfolioId, summary, onClose }: { portfolioId: string;
       }
     >
       <div className="stack">
-        <Field label="Uniform shock (%)" hint="Applied to every position. Negative values simulate a drawdown.">
+        <Field label={t('portfolio.shockLabel')} hint={t('portfolio.shockHint')}>
           <Input type="number" value={shock} onChange={(e) => setShock(e.target.value)} />
         </Field>
         <div className="row row--wrap" style={{ gap: 6 }}>
@@ -582,7 +582,7 @@ function ScenarioModal({ portfolioId, summary, onClose }: { portfolioId: string;
         {result ? (
           <div className="card" style={{ background: 'var(--surface-2)' }}>
             <div className="row">
-              <span className="faint" style={{ fontSize: 12 }}>Current</span>
+              <span className="faint" style={{ fontSize: 12 }}>{t('common.current')}</span>
               <span className="mono">{formatCurrency(result.currentValue, { locale: dateLocale })}</span>
               <span className="spacer" />
               <span className="mono" style={{ fontWeight: 600 }}>{formatCurrency(result.projectedValue, { locale: dateLocale })}</span>

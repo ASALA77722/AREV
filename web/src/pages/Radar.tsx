@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, BellPlus, Radar as RadarIcon, Trash2 } from 'lucide-react';
-import { formatDateTime, formatNumber, formatRelative, type SignalKind } from '@arev/shared';
+import { formatDateTime, formatNumber, formatRelative, type MessageKey, type SignalKind } from '@arev/shared';
 import { useAuth, usePrefs, useToast, useApiError } from '../providers/app';
 import { useAlerts, useRadar, invalidate } from '../lib/hooks';
 import { api } from '../lib/api';
@@ -29,14 +29,14 @@ import {
 } from '../components/ui';
 
 const SIGNAL_LABELS: Record<SignalKind, string> = {
-  price_spike: 'Price spike',
-  price_drop: 'Price drop',
-  volume_anomaly: 'Volume anomaly',
-  new_asset: 'New asset',
-  marketcap_shift: 'Market-cap shift',
-  liquidity_event: 'Liquidity event',
-  onchain_activity: 'On-chain activity',
-  data_change: 'Data change',
+  price_spike: 'radar.priceSpike',
+  price_drop: 'radar.priceDrop',
+  volume_anomaly: 'radar.volumeAnomaly',
+  new_asset: 'radar.newAsset',
+  marketcap_shift: 'radar.marketcapShift',
+  liquidity_event: 'radar.liquidityEvent',
+  onchain_activity: 'radar.onchainActivity',
+  data_change: 'radar.dataChange',
 };
 
 const KINDS: SignalKind[] = ['price_spike', 'price_drop', 'volume_anomaly', 'new_asset'];
@@ -87,7 +87,7 @@ export default function RadarPage() {
         </Chip>
         {KINDS.map((k) => (
           <Chip key={k} active={kind === k} onClick={() => setKind(k)}>
-            {SIGNAL_LABELS[k]}
+            {t(SIGNAL_LABELS[k] as MessageKey)}
           </Chip>
         ))}
       </div>
@@ -101,7 +101,7 @@ export default function RadarPage() {
           ))}
         </div>
       ) : signals.length === 0 ? (
-        <EmptyState icon={<RadarIcon size={22} />} title={t('common.noResults')} description="No anomaly above threshold in the current window." />
+        <EmptyState icon={<RadarIcon size={22} />} title={t('common.noResults')} description={t('radar.noAnomaly')} />
       ) : (
         <div className="stack" style={{ gap: 10 }}>
           {signals.map((s) => (
@@ -110,7 +110,7 @@ export default function RadarPage() {
                 <Badge
                   tone={s.kind === 'price_spike' ? 'up' : s.kind === 'price_drop' ? 'down' : s.kind === 'new_asset' ? 'accent' : 'warn'}
                 >
-                  {SIGNAL_LABELS[s.kind]}
+                  {t(SIGNAL_LABELS[s.kind] as MessageKey)}
                 </Badge>
                 <Link to={`/coins/${encodeURIComponent(s.assetId)}`} className="row" style={{ gap: 6, fontWeight: 500 }}>
                   {s.assetSymbol}
@@ -135,7 +135,7 @@ export default function RadarPage() {
                   <div className="mono">{formatSignalValue(s.metric, s.comparisonValue, dateLocale)}</div>
                 </div>
                 <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Window</div>
+                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.window')}</div>
                   <div className="mono">{s.window}</div>
                 </div>
                 <div>
@@ -167,7 +167,7 @@ export default function RadarPage() {
           <EmptyState
             icon={<Bell size={22} />}
             title={t('radar.myAlerts')}
-            description="Sign in to create alert rules and keep them across devices."
+            description={t('radar.signInAlerts')}
             action={<Link to="/auth" className="btn btn--primary btn--sm">{t('common.signIn')}</Link>}
           />
         ) : (alerts.data ?? []).length === 0 ? (
@@ -178,11 +178,11 @@ export default function RadarPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Asset</th>
-                    <th>Rule</th>
-                    <th>Threshold</th>
-                    <th>Status</th>
-                    <th aria-label="actions" />
+                    <th>{t('common.asset')}</th>
+                    <th>{t('common.rule')}</th>
+                    <th>{t('common.threshold')}</th>
+                    <th>{t('common.status')}</th>
+                    <th aria-label={t('common.actions')} />
                   </tr>
                 </thead>
                 <tbody>
@@ -264,19 +264,19 @@ function CreateAlertModal({ open, onClose, onCreated }: { open: boolean; onClose
       }
     >
       <div className="stack">
-        <Field label="Asset id" hint="e.g. bitcoin, ethereum (catalogue id, not the symbol alone)">
+        <Field label={t('radar.assetId')} hint={t('radar.assetIdHint')}>
           <Input value={assetId} onChange={(e) => setAssetId(e.target.value)} />
         </Field>
-        <Field label="Rule">
+        <Field label={t('common.rule')}>
           <Select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
-            <option value="price_above">Price above</option>
-            <option value="price_below">Price below</option>
+            <option value="price_above">{t('radar.priceAbove')}</option>
+            <option value="price_below">{t('radar.priceBelow')}</option>
             <option value="change_24h_above">24h change above (%)</option>
             <option value="change_24h_below">24h change below (%)</option>
             <option value="volume_above">24h volume above</option>
           </Select>
         </Field>
-        <Field label="Threshold">
+        <Field label={t('common.threshold')}>
           <Input type="number" step="any" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
         </Field>
         <Alert tone="warn">{t('radar.notAdvice')}</Alert>

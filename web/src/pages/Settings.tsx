@@ -37,7 +37,7 @@ export default function SettingsPage() {
       );
       updateUser({ displayName: res.data.displayName, locale: res.data.locale, theme: res.data.theme, accent: res.data.accent });
     } catch (err) {
-      onError(err, 'Preferences not synced');
+      onError(err, t('settings.notSynced'));
     }
   };
 
@@ -48,7 +48,7 @@ export default function SettingsPage() {
           <span className="eyebrow">{t('nav.account')}</span>
           <h1 style={{ marginTop: 6 }}>{t('settings.title')}</h1>
           <p className="page-head__sub">
-            {user ? `Signed in as ${user.email}` : 'Preferences are stored on this device. Sign in to sync them.'}
+            {user ? t('settings.signedInAs', { email: user.email }) : t('settings.localOnly')}
           </p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function SettingsPage() {
               />
             </Field>
 
-            <Field label={t('settings.accent')} hint="Any colour. Presets below.">
+            <Field label={t('settings.accent')} hint={t('settings.anyColorHint')}>
               <div className="row row--wrap" style={{ gap: 8 }}>
                 {ACCENT_PRESETS.map((p) => (
                   <button
@@ -99,7 +99,7 @@ export default function SettingsPage() {
                 <label
                   className="chip"
                   style={{ cursor: 'pointer', gap: 6 }}
-                  title="Custom colour"
+                  title={t('settings.customColor')}
                 >
                   Custom
                   <input
@@ -155,7 +155,7 @@ export default function SettingsPage() {
                 ))}
               </Select>
             </Field>
-            <Field label={t('settings.currency')} hint="Display only. Values are not converted.">
+            <Field label={t('settings.currency')} hint={t('settings.displayOnly')}>
               <Select
                 value={prefs.currency}
                 onChange={(e) => {
@@ -212,7 +212,7 @@ export default function SettingsPage() {
               </div>
               <div className="row">
                 <span style={{ flex: 1, fontSize: 12.5 }}>{t('settings.weeklyDigest')}</span>
-                <Switch checked={false} onChange={() => push({ kind: 'info', title: 'Digest', message: 'Email delivery is not configured in this build.' })} label={t('settings.weeklyDigest')} />
+                <Switch checked={false} onChange={() => push({ kind: 'info', title: 'Digest', message: t('settings.mailDisabled') })} label={t('settings.weeklyDigest')} />
               </div>
               <Alert tone="warn">
                 Email delivery requires an SMTP configuration. AREV does not pretend to send emails it cannot send.

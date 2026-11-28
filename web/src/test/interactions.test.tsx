@@ -16,6 +16,8 @@ vi.mock('lightweight-charts', () => import('./lightweight-charts'));
 function mount(path: string, extra: Record<string, unknown> = {}) {
   clearQueryCache();
   window.sessionStorage.setItem('arev:intro', '1');
+  // Locale française : l'application est livrée en français par défaut.
+  localStorage.setItem('arev:prefs:v1', JSON.stringify({ locale: 'fr', theme: 'dark', accent: '#20D69A', currency: 'EUR', reduceMotion: true }));
   mockFetch({ authenticated: true, user: DEMO_USER, extra });
   const utils = render(
     <MemoryRouter initialEntries={[path]}>
@@ -38,7 +40,7 @@ beforeEach(() => {
 describe('tableau de bord personnalisable', () => {
   it('masque un widget et conserve le choix après remontage', async () => {
     mount('/');
-    await waitFor(() => expect(text()).toMatch(/Total market cap/i), { timeout: 10_000 });
+    await waitFor(() => expect(text()).toMatch(/Total market cap|Capitalisation totale/i), { timeout: 10_000 });
     const customize = [...document.querySelectorAll('button')].find((b) => /customise|customize|personnaliser/i.test(b.textContent ?? ''));
     expect(customize, 'bouton de personnalisation introuvable').toBeTruthy();
     fireEvent.click(customize!);
@@ -65,7 +67,7 @@ describe('tableau de bord personnalisable', () => {
 
   it('restaure la mise en page par défaut', async () => {
     mount('/');
-    await waitFor(() => expect(text()).toMatch(/Total market cap/i), { timeout: 10_000 });
+    await waitFor(() => expect(text()).toMatch(/Total market cap|Capitalisation totale/i), { timeout: 10_000 });
     const customizeBtn = [...document.querySelectorAll('button')].find((b) => /customise|customize|personnaliser/i.test(b.textContent ?? ''));
     fireEvent.click(customizeBtn!);
     await waitFor(() => expect(text()).toMatch(/widgets/i));

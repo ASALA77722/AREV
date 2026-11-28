@@ -445,6 +445,7 @@ export function Modal({
   }, [open, onClose]);
 
   if (!open) return null;
+  const { t } = usePrefs();
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
@@ -457,7 +458,7 @@ export function Modal({
         <div className="modal__head">
           <h3 id={titleId}>{title}</h3>
           <span className="spacer" />
-          <IconButton label="Close" onClick={onClose}>
+          <IconButton label={t('common.close')} onClick={onClose}>
             <X size={16} />
           </IconButton>
         </div>
@@ -479,6 +480,7 @@ export function Chip({
   onClick?: () => void;
   onRemove?: () => void;
 }) {
+  const { t } = usePrefs();
   return (
     <button type="button" className={`chip ${active ? 'is-active' : ''}`} aria-pressed={active} onClick={onClick}>
       {children}
@@ -487,7 +489,7 @@ export function Chip({
           className="chip__x"
           role="button"
           tabIndex={-1}
-          aria-label="Remove"
+          aria-label={t('common.remove')}
           onClick={(e) => {
             e.stopPropagation();
             onRemove();

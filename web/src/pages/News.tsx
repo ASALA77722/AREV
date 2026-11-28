@@ -40,14 +40,14 @@ export default function NewsPage() {
     <div>
       <div className="page-head">
         <div>
-          <span className="eyebrow">Intelligence</span>
+          <span className="eyebrow">{t('intel.title')}</span>
           <h1 style={{ marginTop: 6 }}>{t('news.title')}</h1>
           <p className="page-head__sub">{t('disclaimer.short')}</p>
         </div>
         <div className="page-head__actions">
           <ProvenanceTag provenance={news.provenance} demo={news.demo} />
           <Segmented<Mode>
-            label="Mode"
+            label={t('news.mode')}
             value={mode}
             onChange={setMode}
             options={[
@@ -91,7 +91,7 @@ export default function NewsPage() {
             <EmptyState
               icon={<Newspaper size={22} />}
               title={t('common.noResults')}
-              description="No article matches these filters. News are fetched from public RSS feeds; unavailable feeds are skipped."
+              description={t('news.noMatch')}
             />
           ) : (
             <div className="stack" style={{ gap: 10 }}>

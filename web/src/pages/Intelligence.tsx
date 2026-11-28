@@ -126,11 +126,11 @@ export default function IntelligencePage() {
           ) : analysis.data?.trend ? (
             <div className="stack" style={{ gap: 10 }}>
               <dl className="keyval">
-                <dt>Slope over window</dt>
+                <dt>{t('intel.slope')}</dt>
                 <dd>{formatPercent(analysis.data.trend.slopePct, dateLocale, 1)}</dd>
-                <dt>Price vs SMA50</dt>
+                <dt>{t('intel.sma50')}</dt>
                 <dd>{formatPercent(analysis.data.trend.priceVsSma50, dateLocale, 2)}</dd>
-                <dt>Price vs SMA200</dt>
+                <dt>{t('intel.sma200')}</dt>
                 <dd>{formatPercent(analysis.data.trend.priceVsSma200, dateLocale, 2)}</dd>
                 <dt>{t('intel.method')}</dt>
                 <dd style={{ fontFamily: 'var(--font-sans)', textAlign: 'right', fontSize: 11, color: 'var(--text-faint)' }}>
@@ -140,7 +140,7 @@ export default function IntelligencePage() {
               <div className="note-box">{t('intel.basedOn')} {analysis.data.sampleSize} {t('charts.candles').toLowerCase()} · {analysis.data.timeframe}.</div>
             </div>
           ) : (
-            <EmptyState title={t('common.unavailable')} description="Not enough data points for a trend estimate." />
+            <EmptyState title={t('common.unavailable')} description={t('intel.notEnoughData')} />
           )}
         </Card>
 
@@ -162,11 +162,11 @@ export default function IntelligencePage() {
               <dl className="keyval">
                 <dt>RSI (14)</dt>
                 <dd>{ind?.rsi14 != null ? ind.rsi14.toFixed(1) : '—'}</dd>
-                <dt>MACD hist.</dt>
+                <dt>{t('intel.macdHist')}</dt>
                 <dd>{ind?.macdHistogram != null ? ind.macdHistogram.toFixed(4) : '—'}</dd>
                 <dt>VWAP</dt>
                 <dd>{ind?.vwap != null ? formatCurrency(ind.vwap, { locale: dateLocale }) : '—'}</dd>
-                <dt>Volume ratio vs median</dt>
+                <dt>{t('intel.volumeVsMedian')}</dt>
                 <dd>{ind?.volumeRatio != null ? `${ind.volumeRatio.toFixed(2)}×` : '—'}</dd>
               </dl>
             </div>
@@ -206,13 +206,13 @@ export default function IntelligencePage() {
 
       <div className="grid grid--2">
         <Card>
-          <CardHead title={t('intel.method')} sub="Transparency" />
+          <CardHead title={t('intel.method')} sub={t('intel.transparency')} />
           <div className="stack" style={{ gap: 8, fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.65 }}>
-            <p>{analysis.data?.method ?? 'Indicators are computed server-side from the candle series only.'}</p>
+            <p>{analysis.data?.method ?? t('intel.computedServerSide')}</p>
             <ul style={{ paddingLeft: 14, listStyle: 'disc' }}>
               {(analysis.data?.limitations ?? [
                 'Indicators describe past behaviour; they do not predict returns.',
-                'Short windows produce unstable estimates.',
+                t('intel.unstableShort'),
               ]).map((l) => (
                 <li key={l}>{l}</li>
               ))}

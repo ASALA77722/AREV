@@ -247,13 +247,13 @@ export default function DashboardPage() {
               <span style={{ width: `${g.fearGreed.value}%`, background: 'linear-gradient(90deg, var(--danger), var(--warn), var(--emerald))' }} />
             </div>
             <div className="row faint" style={{ fontSize: 10.5, justifyContent: 'space-between' }}>
-              <span>Extreme fear</span>
-              <span>Neutral</span>
-              <span>Extreme greed</span>
+              <span>{t('dash.fearExtreme')}</span>
+              <span>{t('dash.fearNeutral')}</span>
+              <span>{t('dash.fearGreedExtreme')}</span>
             </div>
           </div>
         ) : (
-          <EmptyState title={t('common.unavailable')} description="Fear & Greed requires an external sentiment provider." icon={<Flame size={20} />} />
+          <EmptyState title={t('common.unavailable')} description={t('marketing.fearGreedUnavailable')} icon={<Flame size={20} />} />
         )}
       </Card>
     ),
@@ -365,14 +365,14 @@ export default function DashboardPage() {
         {!user ? (
           <EmptyState
             title={t('portfolio.subtitle')}
-            description="Sign in to create a virtual portfolio. No real money involved."
+            description={t('marketing.portfolioSignIn')}
             icon={<Wallet size={20} />}
             action={<Button size="sm" variant="primary" onClick={() => navigate('/auth')}>{t('common.signIn')}</Button>}
           />
         ) : !firstPortfolio ? (
           <EmptyState
             title={t('portfolio.noPositions')}
-            description="Create your first simulation portfolio."
+            description={t('marketing.firstPortfolio')}
             icon={<PieChart size={20} />}
             action={<Button size="sm" variant="primary" onClick={() => navigate('/portfolio')}>{t('portfolio.newPortfolio')}</Button>}
           />
@@ -411,7 +411,7 @@ export default function DashboardPage() {
       <Card key="watchlist">
         <CardHead title={t('markets.favorites')} icon={<Trophy size={15} />} action={<Link to="/coins" className="faint" style={{ fontSize: 11.5 }}>{t('nav.coins')}</Link>} />
         {!user ? (
-          <EmptyState title={t('markets.addFavorite')} description="Sign in to sync your watchlist." icon={<Trophy size={20} />} />
+          <EmptyState title={t('markets.addFavorite')} description={t('marketing.watchlistSignIn')} icon={<Trophy size={20} />} />
         ) : watchAssets.length === 0 ? (
           <EmptyState title={t('markets.favorites')} description={t('markets.addFavorite')} icon={<Trophy size={20} />} />
         ) : (
@@ -435,7 +435,7 @@ export default function DashboardPage() {
       <Card key="radar">
         <CardHead title={t('dash.alerts')} icon={<Bell size={15} />} action={<Link to="/radar" className="faint" style={{ fontSize: 11.5 }}>{t('nav.radar')}</Link>} />
         {!user ? (
-          <EmptyState title={t('radar.myAlerts')} description="Sign in to configure alert rules." icon={<Bell size={20} />} />
+          <EmptyState title={t('radar.myAlerts')} description={t('marketing.alertsSignIn')} icon={<Bell size={20} />} />
         ) : (alerts.data ?? []).length === 0 ? (
           <EmptyState title={t('radar.noAlerts')} description={t('radar.notAdvice')} icon={<Bell size={20} />} />
         ) : (
@@ -513,7 +513,7 @@ export default function DashboardPage() {
 
       {editing ? (
         <Card style={{ marginBottom: 16 }}>
-          <CardHead title={t('dash.widgets')} sub="Toggle visibility, reorder with the arrows or by drag & drop." />
+          <CardHead title={t('dash.widgets')} sub={t('dash.layoutHelp')} />
           <div className="stack" style={{ gap: 6 }}>
             {layout.order.map((id, index) => {
               const hidden = layout.hidden.includes(id);
@@ -537,10 +537,10 @@ export default function DashboardPage() {
                 >
                   <GripVertical size={14} className="faint" />
                   <span style={{ flex: 1, fontSize: 12.5 }}>{WIDGET_LABELS[id]}</span>
-                  <Button size="sm" variant="ghost" onClick={() => move(id, -1)} disabled={index === 0} aria-label="Move up">
+                  <Button size="sm" variant="ghost" onClick={() => move(id, -1)} disabled={index === 0} aria-label={t('dash.moveUp')}>
                     ↑
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => move(id, 1)} disabled={index === layout.order.length - 1} aria-label="Move down">
+                  <Button size="sm" variant="ghost" onClick={() => move(id, 1)} disabled={index === layout.order.length - 1} aria-label={t('dash.moveDown')}>
                     ↓
                   </Button>
                   <Button
@@ -648,6 +648,7 @@ function Kpi({
 }
 
 function MoversList({ items, loading }: { items: AssetWithQuote[]; loading: boolean }) {
+  const { t } = usePrefs();
   if (loading && items.length === 0) {
     return (
       <div className="stack" style={{ gap: 8 }}>
@@ -657,7 +658,7 @@ function MoversList({ items, loading }: { items: AssetWithQuote[]; loading: bool
       </div>
     );
   }
-  if (items.length === 0) return <EmptyState title="No data" />;
+  if (items.length === 0) return <EmptyState title={t('common.noData')} />;
   return (
     <ul className="stack" style={{ gap: 2 }}>
       {items.map((a) => (

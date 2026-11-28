@@ -60,40 +60,40 @@ export default function StatusPage() {
         <>
           <div className="grid grid--kpi" style={{ marginBottom: 16 }}>
             <Card className="kpi">
-              <span className="kpi__label">Data mode</span>
+              <span className="kpi__label">{t('status.dataMode')}</span>
               <span className="kpi__value" style={{ fontSize: 15 }}>
                 <Badge tone={data.mode === 'live' ? 'up' : data.mode === 'demo' ? 'demo' : 'warn'}>{data.mode}</Badge>
               </span>
             </Card>
             <Card className="kpi">
-              <span className="kpi__label">Database</span>
+              <span className="kpi__label">{t('status.database')}</span>
               <span className="kpi__value" style={{ fontSize: 14 }}>
-                <Badge tone={data.database.ok ? 'up' : 'down'}>{data.database.ok ? 'operational' : 'down'}</Badge>
+                <Badge tone={data.database.ok ? 'up' : 'down'}>{data.database.ok ? t('status.operational') : t('status.down')}</Badge>
               </span>
               <span className="faint" style={{ fontSize: 10.5 }}>{data.database.engine}</span>
             </Card>
             <Card className="kpi">
-              <span className="kpi__label">Cache entries</span>
+              <span className="kpi__label">{t('status.cacheEntries')}</span>
               <span className="kpi__value">{data.cacheEntries}</span>
             </Card>
             <Card className="kpi">
-              <span className="kpi__label">Uptime</span>
+              <span className="kpi__label">{t('status.uptime')}</span>
               <span className="kpi__value">{Math.floor(data.uptimeSeconds / 60)}m</span>
             </Card>
           </div>
 
           <Card style={{ marginBottom: 16 }}>
-            <CardHead title="Data providers" icon={<Activity size={15} />} sub="Measured from this server" />
+            <CardHead title={t('status.providers')} icon={<Activity size={15} />} sub={t('status.providersSub')} />
             <div className="stack" style={{ gap: 0 }}>
               {data.providers.map((p) => (
                 <div key={p.id} className="row row--wrap" style={{ padding: '10px 0', borderBottom: '1px solid var(--line-soft)', gap: 10 }}>
                   <span className={`dot ${p.reachable ? 'dot--live' : p.lastError ? 'dot--stale' : 'dot--off'}`} />
                   <span style={{ fontWeight: 500, fontSize: 12.5 }}>{p.label}</span>
-                  <Badge tone={p.reachable ? 'up' : 'neutral'}>{p.reachable ? 'reachable' : 'unreachable'}</Badge>
+                  <Badge tone={p.reachable ? 'up' : 'neutral'}>{p.reachable ? t('status.reachable') : t('status.unreachable')}</Badge>
                   <span className="spacer" />
                   {p.latencyMs != null ? <span className="faint mono" style={{ fontSize: 10.5 }}>{p.latencyMs}ms</span> : null}
                   <span className="faint" style={{ fontSize: 10.5 }}>
-                    {p.lastSuccessAt ? `last success ${formatRelative(p.lastSuccessAt, dateLocale)}` : p.lastError ?? 'no contact yet'}
+                    {p.lastSuccessAt ? `last success ${formatRelative(p.lastSuccessAt, dateLocale)}` : p.lastError ?? t('status.noContactYet')}
                   </span>
                   <a href={p.docsUrl} target="_blank" rel="noopener noreferrer" className="faint" style={{ fontSize: 10.5, textDecoration: 'underline' }}>
                     docs
@@ -103,7 +103,7 @@ export default function StatusPage() {
             </div>
           </Card>
 
-          <Alert tone="info" title="How AREV handles provider outages">
+          <Alert tone="info" title={t('status.outages')}>
             {data.disclaimer} When a provider is unreachable, values are marked <strong>cached</strong> or{' '}
             <strong>stale</strong> with their original timestamp, or shown as <strong>unavailable</strong>. In hybrid
             mode the interface falls back to a synthetic dataset that is labelled <strong>DEMO</strong> on every figure.

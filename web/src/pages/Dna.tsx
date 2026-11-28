@@ -68,9 +68,9 @@ export default function DnaPage() {
             <Card>
               <CardHead title={t('dna.origin')} sub={<Badge tone="up">{t('dna.fact')}</Badge>} />
               <dl className="keyval">
-                <dt>Catalogue source</dt>
+                <dt>{t('dna.catalogueSource')}</dt>
                 <dd style={{ fontFamily: 'var(--font-sans)' }}>{asset.provenance.source}</dd>
-                <dt>Rank</dt>
+                <dt>{t('common.rank')}</dt>
                 <dd>{asset.rank ?? '—'}</dd>
                 <dt>{t('markets.network')}</dt>
                 <dd style={{ fontFamily: 'var(--font-sans)' }}>{asset.networks.join(', ')}</dd>
@@ -78,7 +78,7 @@ export default function DnaPage() {
                 <dd style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5 }}>
                   {asset.contractAddresses[0]?.address ?? '—'}
                 </dd>
-                <dt>Verification</dt>
+                <dt>{t('common.verification')}</dt>
                 <dd style={{ fontFamily: 'var(--font-sans)' }}>
                   <Badge tone={asset.verification === 'verified' ? 'up' : asset.verification === 'unverified' ? 'warn' : 'neutral'}>
                     {asset.verification}
@@ -109,7 +109,7 @@ export default function DnaPage() {
               <CardHead title={t('dna.team')} sub={<Badge tone="warn">{t('dna.claim')}</Badge>} />
               <EmptyState
                 title={t('dna.unknown')}
-                description="Team identity is declarative information that must be verified at the project's official source. AREV does not infer or copy unverified team claims."
+                description={t('dna.teamNote')}
               />
               {asset.links?.website ? (
                 <a href={asset.links.website} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--sm btn--block">
@@ -122,9 +122,9 @@ export default function DnaPage() {
               <CardHead title={t('dna.audits')} sub={<Badge tone="warn">{t('dna.claim')}</Badge>} />
               <EmptyState
                 title={t('dna.unknown')}
-                description="Audits must be published and verifiable by the project. AREV lists an audit only when a public, verifiable reference exists."
+                description={t('dna.auditsNote')}
               />
-              <Alert tone="info">A completed audit is not a guarantee of safety. It is a review of code at a given date.</Alert>
+              <Alert tone="info">{t('dna.auditNotGuarantee')}</Alert>
             </Card>
 
             <Card>
@@ -143,17 +143,17 @@ export default function DnaPage() {
               <CardHead title={t('dna.sources')} />
               <div className="stack" style={{ gap: 6, fontSize: 11.5 }}>
                 <div className="row">
-                  <span className="faint">Provider</span>
+                  <span className="faint">{t('common.provider')}</span>
                   <span className="spacer" />
                   <span>{asset.provenance.source}</span>
                 </div>
                 <div className="row">
-                  <span className="faint">Fetched at</span>
+                  <span className="faint">{t('dna.fetchedAt')}</span>
                   <span className="spacer" />
                   <span className="mono">{asset.provenance.fetchedAt}</span>
                 </div>
                 <div className="row">
-                  <span className="faint">Status</span>
+                  <span className="faint">{t('common.status')}</span>
                   <span className="spacer" />
                   <Badge tone={asset.provenance.synthetic ? 'demo' : 'up'}>{asset.provenance.status}</Badge>
                 </div>

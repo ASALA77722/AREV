@@ -188,13 +188,13 @@ export default function ComparePage() {
                 <Row label={t('intel.trend')} items={items} render={(it) => (it.metrics.trend ? <Badge tone={it.metrics.trend.slopePct >= 0 ? 'up' : 'down'}>{it.metrics.trend.label}</Badge> : <span className="faint">—</span>)} />
                 <Row label={t('markets.supply')} items={items} render={(it) => (it.asset.quote?.circulatingSupply != null ? formatCompactNumber(it.asset.quote.circulatingSupply, dateLocale) : '—')} />
                 <Row label={t('markets.network')} items={items} render={(it) => <span className="faint" style={{ fontSize: 11 }}>{it.asset.networks[0] ?? '—'}</span>} />
-                <Row label="Volume vs median" items={items} render={(it) => (it.metrics.volumeAnomaly ? `${it.metrics.volumeAnomaly.ratio.toFixed(2)}×` : '—')} />
+                <Row label={t('compare.volumeVsMedian')} items={items} render={(it) => (it.metrics.volumeAnomaly ? `${it.metrics.volumeAnomaly.ratio.toFixed(2)}×` : '—')} />
               </tbody>
             </table>
           </div>
 
           <Card>
-            <CardHead title={t('intel.correlation')} sub="Pearson correlation on timestamp-aligned log returns (−1 to +1)" />
+            <CardHead title={t('intel.correlation')} sub={t('compare.correlationSub')} />
             <div className="table-wrap" style={{ border: 'none' }}>
               <table className="table" style={{ minWidth: 420 }}>
                 <thead>
@@ -236,7 +236,7 @@ export default function ComparePage() {
                 </tbody>
               </table>
             </div>
-            <Alert tone="info">Correlation is descriptive and regime-dependent. It does not imply causation.</Alert>
+            <Alert tone="info">{t('compare.correlationNote')}</Alert>
           </Card>
         </>
       )}

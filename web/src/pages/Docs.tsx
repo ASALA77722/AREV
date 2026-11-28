@@ -40,9 +40,9 @@ export default function DocsPage() {
     <div style={{ maxWidth: 900 }}>
       <div className="page-head">
         <div>
-          <span className="eyebrow">Documentation</span>
+          <span className="eyebrow">{t('footer.docs')}</span>
           <h1 style={{ marginTop: 6 }}>{t('footer.docs')}</h1>
-          <p className="page-head__sub">Technical documentation shipped with the repository.</p>
+          <p className="page-head__sub">{t('docs.subtitle')}</p>
         </div>
       </div>
       <Alert tone="info">

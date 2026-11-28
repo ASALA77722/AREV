@@ -74,7 +74,7 @@ function SignInPrompt() {
     <EmptyState
       icon={<Ticket size={22} />}
       title={t('support.tickets')}
-      description="Sign in to open a request and follow its full message history."
+      description={t('support.signIn')}
       action={<Link to="/auth" className="btn btn--primary btn--sm">{t('common.signIn')}</Link>}
     />
   );
@@ -262,9 +262,9 @@ function Tickets({ dateLocale }: { dateLocale: string }) {
         )}
       </Card>
       <Card>
-        <CardHead title={t('support.reportBug')} sub="Include page path, expected and actual behaviour." />
+        <CardHead title={t('support.reportBug')} sub={t('support.bugSub')} />
         <div className="stack" style={{ gap: 8, fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7 }}>
-          <p>Open a request with the category « Bug report ». Useful details:</p>
+          <p>{t('support.bugIntro')}</p>
           <ul style={{ paddingLeft: 16, listStyle: 'disc' }}>
             <li>the URL path where it happened;</li>
             <li>what you expected vs. what you saw;</li>
@@ -314,7 +314,7 @@ function SecurityCenter() {
                 <span>{p.label}</span>
                 <span className="spacer" />
                 <span className="faint" style={{ fontSize: 10.5 }}>
-                  {p.reachable ? 'reachable' : 'unreachable from server'}
+                  {p.reachable ? t('status.reachable') : t('support.unreachableFromServer')}
                 </span>
               </div>
             ))}

@@ -64,7 +64,7 @@ export default function CalendarPage() {
         <div className="page-head__actions">
           <ProvenanceTag provenance={events.provenance} demo={events.demo} />
           <Segmented<Filter>
-            label="Window"
+            label={t('common.window')}
             value={filter}
             onChange={setFilter}
             options={[
@@ -97,7 +97,7 @@ export default function CalendarPage() {
       ) : events.loading && !events.data ? (
         <Skeleton height={200} />
       ) : grouped.length === 0 ? (
-        <EmptyState icon={<CalendarDays size={22} />} title={t('common.noResults')} description="No event in this window." />
+        <EmptyState icon={<CalendarDays size={22} />} title={t('common.noResults')} description={t('calendar.noEvent')} />
       ) : (
         <div className="stack" style={{ gap: 16 }}>
           {grouped.map(([day, items]) => (

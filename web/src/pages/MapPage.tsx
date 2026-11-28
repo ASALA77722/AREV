@@ -129,7 +129,7 @@ export default function MapPage() {
 
           <div className="grid grid--2">
             <Card>
-              <CardHead title={t('map.networks')} icon={<Layers size={15} />} sub="Capitalisation per network (an asset can appear on several networks)" />
+              <CardHead title={t('map.networks')} icon={<Layers size={15} />} sub={t('map.networkCapSub')} />
               <div className="stack" style={{ gap: 9 }}>
                 {data.networks.slice(0, 14).map((n) => (
                   <Link key={n.network} to={`/coins?network=${encodeURIComponent(n.network)}`}>
@@ -148,7 +148,7 @@ export default function MapPage() {
             </Card>
 
             <Card>
-              <CardHead title={t('map.performance')} icon={<TrendingUp size={15} />} sub="Average 24h change per sector" />
+              <CardHead title={t('map.performance')} icon={<TrendingUp size={15} />} sub={t('map.sectorChangeSub')} />
               <div className="table-wrap" style={{ border: 'none' }}>
                 <table className="table" style={{ minWidth: 380 }}>
                   <thead>
