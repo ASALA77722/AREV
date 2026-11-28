@@ -1,0 +1,392 @@
+/**
+ * AREV — catalogue mondial des cryptomonnaies.
+ * Recherche instantanée (nom, symbole, réseau, adresse de contrat), filtres
+ * avancés, tri, favoris, pagination et chargement progressif. Chaque ligne
+ * conserve son identifiant unique + réseau : un symbole seul n'identifie jamais
+ * un actif.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Filter, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { formatCurrency, formatPercent, type AssetVerification, type AssetWithQuote } from '@arev/shared';
+import { usePrefs, useWatchlist } from '../providers/app';
+import { useCatalog } from '../lib/hooks';
+import {
+  AssetLogo,
+  ChangeText,
+  FavoriteButton,
+  MarketCapCell,
+  PriceCell,
+  VolumeCell,
+} from '../components/market';
+import {
+  Badge,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  ErrorState,
+  Input,
+  ProvenanceTag,
+  Segmented,
+  Select,
+  Skeleton,
+} from '../components/ui';
+
+const CATEGORIES = [
+  'Bitcoin',
+  'Ethereum',
+  'Solana',
+  'BNB Chain',
+  'Base',
+  'Polygon',
+  'Arbitrum',
+  'Optimism',
+  'Avalanche',
+  'TON',
+  'Tron',
+  'Stablecoins',
+  'DeFi',
+  'Gaming',
+  'Intelligence artificielle',
+  'Meme coins',
+  'Infrastructure',
+  'NFT',
+  'RWA',
+];
+const NETWORKS = ['Bitcoin', 'Ethereum', 'Solana', 'BNB Chain', 'Base', 'Polygon', 'Arbitrum', 'Optimism', 'Avalanche', 'TON', 'Tron'];
+const PAGE_SIZES = [25, 50, 100, 250];
+
+type SortKey = 'rank' | 'cap' | 'volume' | 'price' | 'change';
+
+export default function MarketsPage() {
+  const { t, dateLocale } = usePrefs();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const { has, ids } = useWatchlist();
+
+  const [query, setQuery] = useState(params.get('q') ?? '');
+  const [debounced, setDebounced] = useState(query);
+  const [network, setNetwork] = useState(params.get('network') ?? '');
+  const [category, setCategory] = useState(params.get('category') ?? '');
+  const [verification, setVerification] = useState<AssetVerification | ''>('');
+  const [sort, setSort] = useState<SortKey>((params.get('sort') as SortKey) ?? 'cap');
+  const [dir, setDir] = useState<'asc' | 'desc'>((params.get('dir') as 'asc' | 'desc') ?? 'desc');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const [shown, setShown] = useState(50);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query.trim()), 220);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    setPage(1);
+    setShown(pageSize);
+  }, [debounced, network, category, verification, sort, dir, onlyFavorites, pageSize]);
+
+  const catalog = useCatalog(
+    {
+      q: debounced || undefined,
+      network: network || undefined,
+      category: category || undefined,
+      verification: verification || undefined,
+      sort,
+      dir,
+      page,
+      pageSize: 250,
+    },
+    60_000,
+  );
+
+  const allItems = catalog.data?.items ?? [];
+  const filtered = useMemo(
+    () => (onlyFavorites ? allItems.filter((a) => ids.has(a.id)) : allItems),
+    [allItems, onlyFavorites, ids],
+  );
+  const visible = filtered.slice(0, shown);
+  const total = onlyFavorites ? filtered.length : (catalog.data?.total ?? 0);
+
+  const activeFilterCount = [network, category, verification, debounced, onlyFavorites].filter(Boolean).length;
+
+  const applyToUrl = (updates: Record<string, string | undefined>) => {
+    const next = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(updates)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    setParams(next, { replace: true });
+  };
+
+  const resetFilters = () => {
+    setQuery('');
+    setDebounced('');
+    setNetwork('');
+    setCategory('');
+    setVerification('');
+    setSort('cap');
+    setDir('desc');
+    setOnlyFavorites(false);
+    applyToUrl({ q: undefined, network: undefined, category: undefined, sort: undefined, dir: undefined });
+  };
+
+  const onSort = (key: SortKey) => {
+    if (sort === key) setDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+    else {
+      setSort(key);
+      setDir(key === 'rank' ? 'asc' : 'desc');
+    }
+  };
+
+  const sortIndicator = (key: SortKey) =>
+    sort === key ? <span className="sort-ind">{dir === 'desc' ? '▼' : '▲'}</span> : null;
+
+  return (
+    <div>
+      <div className="page-head">
+        <div>
+          <span className="eyebrow">{t('nav.explore')}</span>
+          <h1 style={{ marginTop: 6 }}>{t('nav.markets')}</h1>
+          <p className="page-head__sub">{t('markets.searchCoins')}</p>
+        </div>
+        <div className="page-head__actions">
+          <div className="row" style={{ gap: 6 }}>
+            <ProvenanceTag provenance={catalog.provenance} demo={catalog.demo} />
+          </div>
+          <Button size="sm" variant="ghost" icon={<Filter size={14} />} onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}>
+            {t('common.filters')} {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+          </Button>
+        </div>
+      </div>
+
+      <Card style={{ marginBottom: 14, padding: 12 }}>
+        <div className="row row--wrap" style={{ gap: 8 }}>
+          <div className="searchbox" style={{ flex: 1, minWidth: 240, maxWidth: 'none' }}>
+            <Search size={15} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('markets.searchCoins')}
+              aria-label={t('markets.searchCoins')}
+            />
+            {query ? (
+              <button
+                onClick={() => setQuery('')}
+                aria-label={t('common.reset')}
+                style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }}
+              >
+                <X size={14} />
+              </button>
+            ) : null}
+          </div>
+          <Chip active={onlyFavorites} onClick={() => setOnlyFavorites((v) => !v)}>
+            <Star size={12} fill={onlyFavorites ? 'currentColor' : 'none'} /> {t('markets.favorites')} ({ids.size})
+          </Chip>
+          <Segmented<SortKey>
+            label={t('common.sort')}
+            value={sort}
+            onChange={(k) => {
+              setSort(k);
+              setDir(k === 'rank' ? 'asc' : 'desc');
+            }}
+            options={[
+              { id: 'cap', label: t('markets.sortCap') },
+              { id: 'volume', label: t('markets.sortVolume') },
+              { id: 'change', label: t('markets.sortChange') },
+              { id: 'price', label: t('markets.sortPrice') },
+            ]}
+          />
+          {activeFilterCount > 0 ? (
+            <Button size="sm" variant="ghost" onClick={resetFilters}>
+              {t('common.reset')}
+            </Button>
+          ) : null}
+        </div>
+
+        {showFilters ? (
+          <div className="anim-fade" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line-soft)' }}>
+            <div className="row row--wrap" style={{ gap: 8, marginBottom: 10 }}>
+              <Select value={network} onChange={(e) => setNetwork(e.target.value)} aria-label={t('markets.network')} style={{ maxWidth: 190 }}>
+                <option value="">{t('markets.network')} — {t('common.all')}</option>
+                {NETWORKS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </Select>
+              <Select value={verification} onChange={(e) => setVerification(e.target.value as AssetVerification | '')} aria-label={t('markets.verified')} style={{ maxWidth: 200 }}>
+                <option value="">{t('markets.verified')} — {t('common.all')}</option>
+                <option value="verified">{t('markets.verified')}</option>
+                <option value="unverified">{t('markets.unverified')}</option>
+                <option value="insufficient">{t('markets.insufficient')}</option>
+              </Select>
+              <Select
+                value={pageSize}
+                onChange={(e) => setPageSize(Number(e.target.value))}
+                aria-label={t('markets.rows')}
+                style={{ maxWidth: 150 }}
+              >
+                {PAGE_SIZES.map((n) => (
+                  <option key={n} value={n}>
+                    {n} {t('markets.rows')}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="row row--wrap" style={{ gap: 6 }}>
+              {CATEGORIES.map((c) => (
+                <Chip key={c} active={category === c} onClick={() => setCategory(category === c ? '' : c)}>
+                  {c}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </Card>
+
+      {catalog.error && !catalog.data ? (
+        <ErrorState message={catalog.error.message} onRetry={catalog.refetch} />
+      ) : catalog.loading && !catalog.data ? (
+        <Card style={{ padding: 0 }}>
+          <div style={{ padding: 16 }} className="stack">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <Skeleton key={i} height={34} />
+            ))}
+          </div>
+        </Card>
+      ) : visible.length === 0 ? (
+        <EmptyState
+          title={t('common.noResults')}
+          description={onlyFavorites ? t('markets.addFavorite') : t('markets.searchCoins')}
+          icon={<SlidersHorizontal size={22} />}
+          action={
+            <Button size="sm" variant="secondary" onClick={resetFilters}>
+              {t('common.reset')}
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th style={{ width: 54 }} className="sortable" onClick={() => onSort('rank')}>
+                    {t('markets.rank')} {sortIndicator('rank')}
+                  </th>
+                  <th>{t('markets.asset')}</th>
+                  <th className="sortable" onClick={() => onSort('price')}>
+                    {t('markets.price')} {sortIndicator('price')}
+                  </th>
+                  <th className="sortable" onClick={() => onSort('change')}>
+                    {t('markets.change24h')} {sortIndicator('change')}
+                  </th>
+                  <th className="hide-sm">{t('markets.change7d')}</th>
+                  <th className="sortable" onClick={() => onSort('cap')}>
+                    {t('markets.marketCap')} {sortIndicator('cap')}
+                  </th>
+                  <th className="sortable hide-sm" onClick={() => onSort('volume')}>
+                    {t('markets.volume')} {sortIndicator('volume')}
+                  </th>
+                  <th className="hide-sm">{t('markets.change1h')}</th>
+                  <th style={{ width: 40 }} aria-label={t('markets.favorites')} />
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((a) => (
+                  <AssetTableRow key={a.id} asset={a} onOpen={() => navigate(`/coins/${encodeURIComponent(a.id)}`)} favorite={has(a.id)} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="row" style={{ marginTop: 14, justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+            <span className="faint" style={{ fontSize: 12 }}>
+              {visible.length} {t('common.of')} {total} · {t('common.page')} {page}
+              {catalog.revalidating ? ' · refreshing…' : ''}
+            </span>
+            <div className="row" style={{ gap: 8 }}>
+              {shown < filtered.length ? (
+                <Button size="sm" variant="secondary" onClick={() => setShown((s) => s + pageSize)}>
+                  {t('common.viewMore')}
+                </Button>
+              ) : null}
+              <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => { setPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0 }); }}>
+                {t('common.previous')}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!catalog.data?.hasMore && shown >= filtered.length} onClick={() => { setPage((p) => p + 1); setShown(pageSize); window.scrollTo({ top: 0 }); }}>
+                {t('common.next')}
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function AssetTableRow({
+  asset,
+  onOpen,
+  favorite,
+}: {
+  asset: AssetWithQuote;
+  onOpen: () => void;
+  favorite: boolean;
+}) {
+  const { dateLocale } = usePrefs();
+  const q = asset.quote;
+  return (
+    <tr className="is-clickable" onClick={onOpen}>
+      <td className="rank-cell">{asset.rank ?? '—'}</td>
+      <td>
+        <div className="cell-asset">
+          <AssetLogo asset={asset} />
+          <div className="cell-asset__meta">
+            <span className="cell-asset__name">
+              {asset.name}
+              {asset.verification === 'verified' ? (
+                <span title="Verified" style={{ color: 'var(--accent)', marginLeft: 5, fontSize: 10 }}>
+                  ✓
+                </span>
+              ) : asset.verification === 'insufficient' ? (
+                <span title="Insufficient data" className="faint" style={{ marginLeft: 5, fontSize: 10 }}>
+                  ?
+                </span>
+              ) : null}
+            </span>
+            <span className="cell-asset__sym">
+              {asset.symbol}
+              {asset.networks[0] ? ` · ${asset.networks[0]}` : ''}
+            </span>
+          </div>
+        </div>
+      </td>
+      <td>
+        <PriceCell value={q?.price} flash />
+      </td>
+      <td>
+        <ChangeText value={q?.change24h} digits={2} />
+      </td>
+      <td className="hide-sm">
+        <ChangeText value={q?.change7d} digits={2} />
+      </td>
+      <td>
+        <MarketCapCell value={q?.marketCap} />
+      </td>
+      <td className="hide-sm">
+        <VolumeCell value={q?.volume24h} />
+      </td>
+      <td className="hide-sm">
+        <ChangeText value={q?.change1h} digits={2} />
+      </td>
+      <td onClick={(e) => e.stopPropagation()}>
+        <FavoriteButton assetId={asset.id} symbol={asset.symbol} />
+      </td>
+    </tr>
+  );
+}

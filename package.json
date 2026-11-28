@@ -1,0 +1,24 @@
+{
+  "name": "arev",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AREV — THE FUTURE OF DIGITAL FINANCE. Plateforme internationale d'information crypto & finance.",
+  "workspaces": [
+    "packages/shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @arev/server & npm run dev -w @arev/web",
+    "dev:server": "npm run build -w @arev/shared && npm run dev -w @arev/server",
+    "dev:web": "npm run dev -w @arev/web",
+    "build": "npm run build -w @arev/shared && npm run build -w @arev/server && npm run build -w @arev/web",
+    "start": "npm run start -w @arev/server",
+    "test": "npm run test -w @arev/shared && npm run test -w @arev/server && npm run test -w @arev/web",
+    "typecheck": "npm run typecheck -w @arev/shared && npm run typecheck -w @arev/server && npm run typecheck -w @arev/web",
+    "test:api": "node scripts/capture-fixtures.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

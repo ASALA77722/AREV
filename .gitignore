@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.local
+data/*.db
+data/*.db-journal
+data/*.wal
+data/*.db-shm
+data/*.db-wal
+.DS_Store
+tmp/
+# Sorties de compilation accidentelles dans les sources du paquet partagé
+packages/shared/src/*.js
+packages/shared/src/*.d.ts
+packages/shared/src/*.js.map
+artifacts/
