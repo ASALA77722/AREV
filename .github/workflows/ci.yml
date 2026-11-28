@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  image:
+    # Vérifie que l'image de production se construit et répond vraiment :
+    # c'est la même que celle déployée chez l'hébergeur.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t arev:ci .
+      - name: Smoke test de l'image
+        run: |
+          docker run -d --name arev -p 4000:4000 \
+            -e COOKIE_SECURE=false -e PUBLIC_URL=http://127.0.0.1:4000 arev:ci
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/api/health > /dev/null; then ok=1; break; fi
+            sleep 2
+          done
+          if [ "$ok" != "1" ]; then docker logs arev; exit 1; fi
+          curl -fsS http://127.0.0.1:4000/api/markets/global > /dev/null
+          code=$(curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/portfolio)
+          test "$code" = "200" || { echo "SPA: $code"; docker logs arev; exit 1; }
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker logs arev || true
