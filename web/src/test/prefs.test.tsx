@@ -63,4 +63,31 @@ describe('préférences de langue et de direction', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#3E9BFF');
   });
+
+});
+
+describe('interface arabe (RTL)', () => {
+  it('affiche les libellés traduits et aucune trace d’anglais sur le marché', async () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ar');
+    localStorage.setItem(
+      'arev:prefs:v1',
+      JSON.stringify({ locale: 'ar', theme: 'dark', accent: '#20D69A', currency: 'USD', reduceMotion: true }),
+    );
+    clearQueryCache();
+    window.sessionStorage.setItem('arev:intro', '1');
+    mockFetch({ authenticated: true, user: DEMO_USER });
+    render(
+      <MemoryRouter initialEntries={['/portfolio']}>
+        <AppProviders>
+          <App />
+        </AppProviders>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(document.querySelector('h1')).toBeTruthy(), { timeout: 10_000 });
+    await waitFor(() => expect((document.body.textContent ?? '').length).toBeGreaterThan(400), { timeout: 10_000 });
+    const body = document.body.textContent ?? '';
+    // Les libellés de la page portefeuille proviennent du dictionnaire arabe.
+    expect(body).not.toMatch(/Virtual portfolio|Fees paid|Estimated total|New portfolio/i);
+    expect(body).toMatch(/[\u0600-\u06FF]/);
+  }, 30_000);
 });
