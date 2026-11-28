@@ -263,15 +263,28 @@ export function Segmented<T extends string>({
   onChange,
   label,
 }: {
-  options: { id: T; label: string }[];
+  /**
+   * `role="radio"` (par défaut) : le conteneur devient une `radiogroup`.
+   * `toggle` : le conteneur est un simple groupe et chaque bouton porte
+   * `aria-pressed` — utile quand la commande bascule un état durable.
+   */
+  options: { id: T; label: string; mode?: 'radio' | 'toggle' }[];
   value: T;
   onChange: (id: T) => void;
   label: string;
 }) {
+  const toggleMode = options.length > 0 && options.every((o) => o.mode === 'toggle');
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className="segmented" role={toggleMode ? 'group' : 'radiogroup'} aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}>
+        <button
+          key={o.id}
+          type="button"
+          role={toggleMode ? undefined : 'radio'}
+          aria-checked={toggleMode ? undefined : value === o.id}
+          aria-pressed={toggleMode ? value === o.id : undefined}
+          onClick={() => onChange(o.id)}
+        >
           {o.label}
         </button>
       ))}

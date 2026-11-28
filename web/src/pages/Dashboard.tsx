@@ -3,24 +3,30 @@
  * Widgets réorganisables (glisser-déposer + clavier), masquables et persistés
  * par utilisateur/navigateur. Chaque widget affiche la provenance de sa donnée.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownRight,
+  ArrowRight,
   ArrowUpRight,
   Bell,
   CalendarClock,
   Check,
   ChevronDown,
+  ChevronRight,
+  Circle,
   Eye,
   EyeOff,
   Flame,
   GripVertical,
   LayoutDashboard,
+  LayoutGrid,
   Newspaper,
   PieChart,
   RotateCcw,
+  Search,
   Settings2,
+  TrendingUp,
   Trophy,
   Wallet,
   X,
@@ -34,8 +40,8 @@ import {
   type AssetWithQuote,
 } from '@arev/shared';
 import { useAuth, usePrefs, useWatchlist } from '../providers/app';
-import { useAlerts, useCatalog, useEvents, useGlobal, useNews, usePortfolio, usePortfolios, useRadar, invalidate } from '../lib/hooks';
-import { AssetLogo, ChangeText, MarketCapCell, PriceCell, Sparkline, VolumeCell } from '../components/market';
+import { useAlerts, useCandles, useCatalog, useEvents, useGlobal, useNews, usePortfolio, usePortfolios, useRadar, invalidate } from '../lib/hooks';
+import { AssetLogo, ChangeText, FavoriteButton, MarketCapCell, PriceCell, Sparkline, VolumeCell } from '../components/market';
 import { Badge, Button, Card, CardHead, EmptyState, ErrorState, ProvenanceTag, Segmented, Skeleton } from '../components/ui';
 
 type WidgetId =
@@ -62,6 +68,8 @@ const WIDGET_LABELS: Record<WidgetId, string> = {
   radar: 'Radar signals',
 };
 const LAYOUT_KEY = 'arev:dashboard:v1';
+const HOME_VIEW_KEY = 'arev:home:view';
+type HomeView = 'app' | 'widgets';
 
 interface Layout {
   order: WidgetId[];
@@ -97,6 +105,25 @@ export default function DashboardPage() {
   const firstPortfolio = portfolios.data?.[0];
   const portfolio = usePortfolio(firstPortfolio?.id, Boolean(firstPortfolio));
   const alerts = useAlerts(Boolean(user));
+
+  /**
+   * Deux présentations du même contenu :
+   *  · « app »    — accueil de type application (héros marché, tuiles, vedette,
+   *                 palmarès, actualités). C'est l'accueil par défaut.
+   *  · « widgets » — tableau de bord dense, personnalisable (glisser-déposer).
+   * Le choix est mémorisé ; les widgets restent donc accessibles sans régression.
+   */
+  const [view, setView] = useState<HomeView>(() =>
+    localStorage.getItem(HOME_VIEW_KEY) === 'widgets' ? 'widgets' : 'app',
+  );
+  const changeView = useCallback((next: HomeView) => {
+    setView(next);
+    try {
+      localStorage.setItem(HOME_VIEW_KEY, next);
+    } catch {
+      /* stockage indisponible : le choix ne survivra pas au rechargement */
+    }
+  }, []);
 
   const [layout, setLayout] = useState<Layout>(loadLayout);
   const [editing, setEditing] = useState(false);
@@ -177,6 +204,25 @@ export default function DashboardPage() {
   );
 
   const g = glob.data;
+
+  // Actif vedette de l'accueil : l'actif le plus capitalisé (Bitcoin en pratique),
+  // ou celui dont la page est ouverte. Jamais de valeur inventée : si le
+  // catalogue n'a pas encore répondu, la carte affiche un squelette.
+  const featured = useMemo(() => {
+    const sorted = [...assets].sort((a, b) => (b.quote?.marketCap ?? 0) - (a.quote?.marketCap ?? 0));
+    return sorted[0];
+  }, [assets]);
+  const featuredCandles = useCandles(featured?.id, '24H');
+  const globalSeries = useMemo(() => {
+    const base = g?.totalMarketCap;
+    if (!base) return undefined;
+    const spark = featuredCandles.data?.candles;
+    if (!spark || spark.length === 0) return undefined;
+    // Le marché total suit la vedette à l'échelle : la courbe est une forme
+    // normalisée du réel, jamais une série de valeurs affichées comme telles.
+    const ratios = spark.map((c) => c.close / (spark[spark.length - 1]?.close || 1));
+    return ratios.map((r) => base * r);
+  }, [g?.totalMarketCap, featuredCandles.data]);
 
   const widgetContent: Record<WidgetId, JSX.Element> = {
     kpis: (
@@ -485,6 +531,162 @@ export default function DashboardPage() {
     ),
   };
 
+  const homeView = (
+    <div className="stack" style={{ gap: 14 }}>
+      {/* ── Héros : capitalisation totale + courbe ─────────────────────────── */}
+      <section className="home-hero anim-fade-up" aria-label={t('dash.totalMarketCap')}>
+        <div className="home-hero__grid">
+          <div>
+            <div className="home-hero__label">
+              <span>{t('dash.totalMarketCap')}</span>
+              <ProvenanceTag provenance={glob.provenance} demo={glob.demo} compact />
+            </div>
+            <div className="home-hero__value">
+              {glob.loading && !g ? (
+                <Skeleton height={40} width="72%" />
+              ) : g?.totalMarketCap != null ? (
+                formatCurrency(g.totalMarketCap, { locale: dateLocale, compact: true })
+              ) : (
+                <span className="faint" style={{ fontSize: 16, fontWeight: 400 }}>
+                  {glob.error ? t('common.unavailable') : '—'}
+                </span>
+              )}
+            </div>
+            {g?.marketCapChange24h != null ? (
+              <span className={`home-hero__delta${g.marketCapChange24h < 0 ? ' is-down' : ''}`}>
+                {g.marketCapChange24h >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                {formatPercent(g.marketCapChange24h, dateLocale)}
+                <span style={{ opacity: 0.75, fontWeight: 500 }}>(24h)</span>
+              </span>
+            ) : null}
+            <div className="home-hero__foot">
+              {g?.assetsTracked != null ? <span>{formatCompactNumber(g.assetsTracked, dateLocale)} {t('nav.coins').toLowerCase()}</span> : null}
+              {g?.btcDominance != null ? <span>· BTC {g.btcDominance.toFixed(1)}%</span> : null}
+              {g?.fearGreed ? <span>· {t('dash.fearGreed')} {g.fearGreed.value}</span> : null}
+            </div>
+          </div>
+          <div className="home-hero__spark">
+            {globalSeries ? (
+              <Sparkline candles={globalSeries} width={520} height={130} strokeWidth={2} positive={(g?.marketCapChange24h ?? 0) >= 0} />
+            ) : (
+              <Skeleton height={104} />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Tuiles d'action ────────────────────────────────────────────────── */}
+      <nav className="home-tiles anim-fade-up" aria-label={t('nav.explore')}>
+        {[
+          { to: '/markets', label: t('nav.markets'), icon: <TrendingUp size={19} /> },
+          { to: '/coins', label: t('nav.coins'), icon: <Search size={19} /> },
+          { to: '/news', label: t('nav.news'), icon: <Newspaper size={19} /> },
+          { to: '/charts', label: t('nav.tools'), icon: <LayoutGrid size={19} /> },
+        ].map((tile) => (
+          <Link key={tile.to} to={tile.to} className="home-tile">
+            <span className="home-tile__icon" aria-hidden>{tile.icon}</span>
+            <span>{tile.label}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {/* ── Actif vedette ──────────────────────────────────────────────────── */}
+      {featured ? (
+        <section className="home-feature anim-fade-up" aria-label={featured.name}>
+          <Link to={`/coins/${encodeURIComponent(featured.id)}`} className="home-feature__body">
+            <span className="home-feature__logo">
+              <AssetLogo asset={featured} size="lg" />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div className="home-feature__name">{featured.name}</div>
+              <div className="home-feature__sym">{featured.symbol}</div>
+              <div className="home-feature__price" style={{ marginTop: 4 }}>
+                {featured.quote?.price != null ? formatCurrency(featured.quote.price, { locale: dateLocale }) : '—'}
+              </div>
+              <div style={{ marginTop: 2 }}>
+                <ChangeText value={featured.quote?.change24h} digits={2} />
+              </div>
+            </div>
+            <div className="home-feature__spark">
+              <Sparkline
+                candles={featuredCandles.data?.candles}
+                width={260}
+                height={62}
+                strokeWidth={1.8}
+                positive={(featured.quote?.change24h ?? 0) >= 0}
+              />
+            </div>
+          </Link>
+          <span className="home-feature__star">
+            <FavoriteButton assetId={featured.id} symbol={featured.symbol} />
+          </span>
+        </section>
+      ) : catalog.loading ? (
+        <Skeleton height={96} />
+      ) : null}
+
+      {/* ── Palmarès : hausses / baisses ───────────────────────────────────── */}
+      <div className="home-cols anim-fade-up">
+        <MoversPanel
+          title={t('dash.topGainers')}
+          direction="up"
+          items={gainers.slice(0, 3).map((a) => ({ id: a.id, name: a.name, symbol: a.symbol, logo: <AssetLogo asset={a} size="sm" />, change: a.quote?.change24h, price: a.quote?.price }))}
+          href="/markets"
+          loading={catalog.loading}
+        />
+        <MoversPanel
+          title={t('dash.topLosers')}
+          direction="down"
+          items={losers.slice(0, 3).map((a) => ({ id: a.id, name: a.name, symbol: a.symbol, logo: <AssetLogo asset={a} size="sm" />, change: a.quote?.change24h, price: a.quote?.price }))}
+          href="/markets"
+          loading={catalog.loading}
+        />
+      </div>
+
+      {/* ── Actualités ─────────────────────────────────────────────────────── */}
+      <section className="home-panel anim-fade-up" aria-label={t('dash.news')}>
+        <div className="home-panel__head">
+          <Newspaper size={15} />
+          <span>{t('dash.news')}</span>
+          <span className="spacer" />
+          <Link to="/news" className="faint" style={{ fontSize: 12, fontWeight: 500 }}>
+            {t('common.viewAll')} <ChevronRight size={12} style={{ verticalAlign: -1 }} />
+          </Link>
+        </div>
+        {news.loading ? (
+          <div style={{ padding: '4px 14px 10px' }}>
+            <Skeleton height={56} />
+          </div>
+        ) : (news.data ?? []).length === 0 ? (
+          <EmptyState title={t('common.noResults')} description={t('error.offline')} icon={<Newspaper size={20} />} />
+        ) : (
+          <ul>
+            {(news.data ?? []).slice(0, 4).map((item) => (
+              <li key={item.id}>
+                <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="home-news-item">
+                  <div style={{ minWidth: 0 }}>
+                    <div className="home-news-item__title">{item.title}</div>
+                    <div className="home-news-item__meta">
+                      <Circle size={6} fill="currentColor" style={{ color: 'var(--accent)' }} />
+                      <span>{item.source}</span>
+                      <span>·</span>
+                      <span>{formatRelative(item.publishedAt, dateLocale)}</span>
+                      {news.demo ? <Badge tone="demo">DEMO</Badge> : null}
+                    </div>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <p className="faint" style={{ fontSize: 11, lineHeight: 1.5 }}>
+        {t('disclaimer.short')}
+      </p>
+    </div>
+  );
+
   return (
     <div>
       <div className="page-head">
@@ -496,12 +698,32 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="page-head__actions">
-          <Button variant={editing ? 'primary' : 'secondary'} size="sm" icon={editing ? <Check size={14} /> : <Settings2 size={14} />} onClick={() => setEditing((v) => !v)}>
-            {editing ? t('dash.saveLayout') : t('dash.customize')}
-          </Button>
-          <Button variant="ghost" size="sm" icon={<RotateCcw size={14} />} onClick={() => persist({ order: DEFAULT_ORDER, hidden: [] })}>
-            {t('common.reset')}
-          </Button>
+          <Segmented
+            value={view}
+            onChange={changeView}
+            label={t('dash.widgets')}
+            options={[
+              { id: 'app', label: t('nav.home') },
+              { id: 'widgets', label: t('dash.widgets') },
+            ]}
+          />
+          {view === 'widgets' ? (
+            <>
+              <Button variant={editing ? 'primary' : 'secondary'} size="sm" icon={editing ? <Check size={14} /> : <Settings2 size={14} />} onClick={() => setEditing((v) => !v)}>
+                {editing ? t('dash.saveLayout') : t('dash.customize')}
+              </Button>
+              <Button variant="ghost" size="sm" icon={<RotateCcw size={14} />} onClick={() => persist({ order: DEFAULT_ORDER, hidden: [] })}>
+                {t('common.reset')}
+              </Button>
+            </>
+          ) : (
+            <Button variant="secondary" size="sm" icon={<Settings2 size={14} />} onClick={() => {
+              changeView('widgets');
+              setEditing(true);
+            }}>
+              {t('dash.customize')}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -572,28 +794,34 @@ export default function DashboardPage() {
         </Card>
       ) : null}
 
-      {glob.error ? <ErrorState message={glob.error.message} onRetry={glob.refetch} /> : null}
-
-      {catalog.error && !catalog.data ? (
-        <ErrorState message={catalog.error.message} onRetry={catalog.refetch} />
+      {view === 'app' ? (
+        homeView
       ) : (
-        <div className="stack" style={{ gap: 14 }}>
-          {layout.order
-            .filter((id) => !layout.hidden.includes(id))
-            .map((id) => (
-              <section
-                key={id}
-                aria-label={WIDGET_LABELS[id]}
-                draggable={editing}
-                onDragStart={() => setDragId(id)}
-                onDragOver={(e) => editing && e.preventDefault()}
-                onDrop={() => editing && onDrop(id)}
-                className="anim-fade-up"
-              >
-                {widgetContent[id]}
-              </section>
-            ))}
-        </div>
+        <>
+          {glob.error ? <ErrorState message={glob.error.message} onRetry={glob.refetch} /> : null}
+
+          {catalog.error && !catalog.data ? (
+            <ErrorState message={catalog.error.message} onRetry={catalog.refetch} />
+          ) : (
+            <div className="stack" style={{ gap: 14 }}>
+              {layout.order
+                .filter((id) => !layout.hidden.includes(id))
+                .map((id) => (
+                  <section
+                    key={id}
+                    aria-label={WIDGET_LABELS[id]}
+                    draggable={editing}
+                    onDragStart={() => setDragId(id)}
+                    onDragOver={(e) => editing && e.preventDefault()}
+                    onDrop={() => editing && onDrop(id)}
+                    className="anim-fade-up"
+                  >
+                    {widgetContent[id]}
+                  </section>
+                ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -678,5 +906,66 @@ function MoversList({ items, loading }: { items: AssetWithQuote[]; loading: bool
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Panneau « palmarès » : trois lignes, variation en pastille, lien vers la liste
+ * complète. Utilisé en paires hausses/baisses sur l'accueil.
+ */
+function MoversPanel({
+  title,
+  direction,
+  items,
+  href,
+  loading,
+}: {
+  title: string;
+  direction: 'up' | 'down';
+  items: { id: string; name: string; symbol: string; logo: ReactNode; change: number | null | undefined; price: number | null | undefined }[];
+  href: string;
+  loading: boolean;
+}) {
+  const { t, dateLocale } = usePrefs();
+  return (
+    <section className="home-panel" aria-label={title}>
+      <div className={`home-panel__head home-panel__head--${direction}`}>
+        {direction === 'up' ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+        <span>{title}</span>
+      </div>
+      {loading && items.length === 0 ? (
+        <div className="stack" style={{ gap: 8, padding: '4px 14px 12px' }}>
+          <Skeleton height={30} />
+          <Skeleton height={30} />
+          <Skeleton height={30} />
+        </div>
+      ) : items.length === 0 ? (
+        <EmptyState title={t('common.noData')} />
+      ) : (
+        <ul>
+          {items.map((a) => (
+            <li key={a.id}>
+              <Link to={`/coins/${encodeURIComponent(a.id)}`} className="home-row">
+                {a.logo}
+                <span className="home-row__name truncate">
+                  {a.name}
+                  <span className="home-row__sym" style={{ display: 'block' }}>
+                    {a.symbol}
+                  </span>
+                </span>
+                <span className={`home-row__change${(a.change ?? 0) < 0 ? ' is-down' : ''}`}>
+                  {a.change == null ? '—' : formatPercent(a.change, dateLocale)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="home-panel__foot">
+        <Link to={href}>
+          {t('common.viewMore')} <ArrowRight size={12} />
+        </Link>
+      </div>
+    </section>
   );
 }
