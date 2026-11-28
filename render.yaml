@@ -15,7 +15,10 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    branch: arena/edce6c69-arev
+    # `main` par défaut : c'est la branche que Render reconstruit à chaque
+    # push une fois la PR #1 mergée. Pour publier depuis la branche de travail
+    # sans merger, remplacer par `arena/edce6c69-arev`.
+    branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true

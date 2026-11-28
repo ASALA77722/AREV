@@ -51,6 +51,8 @@ C'est la voie gratuite : Render héberge l'image Docker, l'URL est
 1. Créer un compte sur <https://render.com> (aucune carte bancaire pour le plan
    gratuit).
 2. **New** → **Blueprint** → connecter le dépôt GitHub `ASALA77722/AREV`.
+   *Ne pas* choisir « Static Site » : AREV a un serveur (API + SQLite), il faut
+   un **Web Service** — c'est ce que crée le Blueprint.
 3. Render lit `render.yaml`. À l'étape de création, le champ **Name** fixe
    l'URL : `arev-test`, `arev-finance`, … (unique au niveau mondial, 4–63
    caractères, minuscules/chiffres/tirets). Le nom peut être modifié ensuite
@@ -60,6 +62,10 @@ C'est la voie gratuite : Render héberge l'image Docker, l'URL est
 5. `ADMIN_PASSWORD` et `DEMO_PASSWORD` sont générés automatiquement : les lire
    dans *Environment*. Les identifiants de démonstration affichés dans le README
    ne fonctionnent alors **pas** — utiliser ceux du dashboard.
+
+> Blueprint et branche : `render.yaml` cible `main`. Tant que la PR n'est pas
+> mergée, remplacer `branch: main` par `branch: arena/edce6c69-arev` (ou créer
+> le service à la main via *New → Web Service* en sélectionnant cette branche).
 
 **Limites du plan gratuit, à assumer pour une phase de test :**
 
