@@ -52,6 +52,14 @@ export function createApp(): Express {
         uptime: Math.round(process.uptime()),
         time: new Date().toISOString(),
         dataMode: config.dataMode,
+        /**
+         * Empreinte du déploiement : permet de vérifier d'un `curl` quelle
+         * version tourne réellement, au lieu de croire un tableau de bord.
+         * Injectée à la construction (RENDER_GIT_COMMIT chez Render, sinon
+         * `unknown`).
+         */
+        revision: config.revision,
+        builtAt: config.builtAt,
       },
     });
   });

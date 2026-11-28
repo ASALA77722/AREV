@@ -21,6 +21,8 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
+    # Reconstruit à chaque push sur la branche suivie. Sans ce drapeau, une
+    # modification du code ne change rien en ligne : c'est « Manual sync ».
     autoDeploy: true
     envVars:
       - key: NODE_ENV

@@ -26,7 +26,7 @@ jobs:
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t arev:ci .
+      - run: docker build --build-arg GIT_COMMIT=${{ github.sha }} -t arev:ci .
       - name: Smoke test de l'image
         run: |
           docker run -d --name arev -p 4000:4000 \
@@ -38,6 +38,9 @@ jobs:
           done
           if [ "$ok" != "1" ]; then docker logs arev; exit 1; fi
           curl -fsS http://127.0.0.1:4000/api/markets/global > /dev/null
+          # La révision déployée doit être exposée : c'est ce qui permet de
+          # vérifier quelle version tourne réellement.
+          curl -fsS http://127.0.0.1:4000/api/health | grep -q '"revision"'
           code=$(curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/portfolio)
           test "$code" = "200" || { echo "SPA: $code"; docker logs arev; exit 1; }
       - name: Journaux en cas d'échec

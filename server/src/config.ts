@@ -3,6 +3,7 @@
  * Toutes les clés d'API restent côté serveur. Aucune n'est envoyée au client.
  */
 import { existsSync, mkdirSync } from 'node:fs';
+import { BUILD } from './build-info.js';
 import { dirname, resolve } from 'node:path';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
@@ -132,6 +133,13 @@ export const config = {
     authenticated: int(process.env.RATE_LIMIT_AUTH, 900),
     authEndpoints: int(process.env.RATE_LIMIT_AUTH_ENDPOINTS, 12),
   },
+
+  /**
+   * Révision déployée : Render expose `RENDER_GIT_COMMIT`. Utilisée par
+   * `/api/health` pour identifier sans ambiguïté le code réellement en ligne.
+   */
+  revision: (process.env.RENDER_GIT_COMMIT ?? process.env.GIT_COMMIT ?? BUILD.revision).slice(0, 7),
+  builtAt: process.env.BUILD_TIME ?? BUILD.builtAt,
 
   /** Adresse publique utilisée dans les documents et exports. */
   publicUrl: resolvePublicUrl(process.env),
