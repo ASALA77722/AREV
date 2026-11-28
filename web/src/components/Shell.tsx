@@ -3,7 +3,7 @@
  * Desktop : navigation latérale repliable, persistée.
  * Mobile  : barre inférieure à 5 rubriques + tiroir « Menu ».
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -43,6 +43,45 @@ export function Shell() {
   const { user, signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [menuOpen, setMenuOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // Tiroir mobile : fermeture au clavier (Échap), focus initial et piégeage du
+  // focus à l'intérieur du panneau, comme pour les modales.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const panel = drawerRef.current;
+    const focusables = () =>
+      Array.from(
+        panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? [],
+      );
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
   const [searchOpen, setSearchOpen] = useState(false);
   const isMobile = useMediaQuery('(max-width: 1100px)');
   const location = useLocation();
@@ -235,7 +274,7 @@ export function Shell() {
       {isMobile && menuOpen ? (
         <>
           <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />
-          <div className="drawer" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
+          <div className="drawer" role="dialog" aria-modal="true" aria-label={t('nav.menu')} ref={drawerRef}>
             <div className="drawer__handle" />
             <div className="row" style={{ marginBottom: 12 }}>
               <strong style={{ fontSize: 14 }}>{t('nav.menu')}</strong>
