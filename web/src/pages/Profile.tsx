@@ -8,7 +8,7 @@ import { useAuth, usePrefs, useToast, useWatchlist } from '../providers/app';
 import { useAlerts, useCatalog, usePortfolios, useQuery } from '../lib/hooks';
 import { api, type Envelope } from '../lib/api';
 import { AssetLogo, ChangeText, PriceCell } from '../components/market';
-import { Badge, Button, Card, CardHead, EmptyState, Skeleton } from '../components/ui';
+import { Badge, Button, Card, CardHead, EmptyState, ErrorState, Skeleton } from '../components/ui';
 import type { SupportTicket } from '@arev/shared';
 
 export default function ProfilePage() {
@@ -160,7 +160,9 @@ export default function ProfilePage() {
           </Card>
           <Card>
             <CardHead title={t('support.tickets')} icon={<Ticket size={15} />} action={<Link to="/support" className="faint" style={{ fontSize: 11.5 }}>{t('nav.support')}</Link>} />
-            {(tickets.data ?? []).length === 0 ? (
+            {tickets.error && !tickets.data ? (
+              <ErrorState message={tickets.error.message} onRetry={tickets.refetch} />
+            ) : (tickets.data ?? []).length === 0 ? (
               <EmptyState title={t('support.noTickets')} />
             ) : (
               <div className="stack" style={{ gap: 5 }}>

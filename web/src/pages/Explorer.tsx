@@ -8,7 +8,7 @@ import type { MessageKey } from '@arev/shared';
 import { usePrefs } from '../providers/app';
 import { useQuery } from '../lib/hooks';
 import { api, type Envelope } from '../lib/api';
-import { Alert, Badge, Card, CardHead, ProvenanceTag, Skeleton } from '../components/ui';
+import { Alert, Badge, Card, CardHead, ErrorState, ProvenanceTag, Skeleton } from '../components/ui';
 
 interface Chain {
   network: string;
@@ -80,7 +80,9 @@ export default function ExplorerPage() {
       <div className="grid grid--2" style={{ marginTop: 14 }}>
         <Card>
           <CardHead title={t('explorer.blocks')} icon={<Blocks size={15} />} sub={t('explorer.integrationStatus')} />
-          {providers.loading ? (
+          {providers.error && !providers.data ? (
+            <ErrorState message={providers.error.message} onRetry={providers.refetch} />
+          ) : providers.loading ? (
             <Skeleton height={160} />
           ) : (
             <div className="stack" style={{ gap: 0 }}>

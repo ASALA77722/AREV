@@ -52,4 +52,22 @@ describe('états d’erreur', () => {
     // Aucun actif inventé : pas de prix affiché pour Bitcoin.
     expect(body).not.toMatch(/87\s?6\d\d/);
   }, 30_000);
+
+  it('le support affiche une erreur actionnable si les tickets échouent', async () => {
+    mount('/support', { '/api/support/tickets': { status: 500, message: 'Tickets indisponibles (test)' } });
+    // L'onglet « Mes demandes » porte les tickets : c'est celui qui doit réagir.
+    const tab = await waitFor(() => {
+      const el = [...document.querySelectorAll('button')].find((b) => /demandes/i.test(b.textContent ?? ''));
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    fireEvent.click(tab);
+    await waitFor(() => expect(document.body.textContent).toMatch(/Tickets indisponibles \(test\)/), { timeout: 10_000 });
+    expect([...document.querySelectorAll('button')].some((b) => /réessayer|retry/i.test(b.textContent ?? ''))).toBe(true);
+  }, 30_000);
+
+  it('le profil n’affiche pas « 0 ticket » quand la requête échoue', async () => {
+    mount('/profile', { '/api/support/tickets': { status: 500, message: 'Tickets indisponibles (test)' } });
+    await waitFor(() => expect(document.body.textContent).toMatch(/Tickets indisponibles \(test\)/), { timeout: 10_000 });
+  }, 30_000);
 });
