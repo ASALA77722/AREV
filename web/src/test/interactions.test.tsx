@@ -165,3 +165,25 @@ describe('notifications', () => {
     );
   }, 30_000);
 });
+
+describe('tri du catalogue', () => {
+  it('expose aria-sort et se pilote au clavier', async () => {
+    mount('/markets');
+    await waitFor(() => expect(document.querySelector('table')).toBeTruthy(), { timeout: 10_000 });
+    const headers = [...document.querySelectorAll('th[aria-sort]')] as HTMLElement[];
+    expect(headers.length).toBeGreaterThanOrEqual(4);
+    const active = headers.find((h) => h.getAttribute('aria-sort') !== 'none');
+    expect(active, 'aucune colonne triée par défaut').toBeTruthy();
+
+    const price = headers.find((h) => /prix|price/i.test(h.textContent ?? ''));
+    expect(price).toBeTruthy();
+    expect(price!.getAttribute('tabindex')).toBe('0');
+    const before = price!.getAttribute('aria-sort');
+    fireEvent.keyDown(price!, { key: 'Enter' });
+    await waitFor(() => {
+      const after = document.querySelector('th[aria-sort="descending"]');
+      expect(after).toBeTruthy();
+    });
+    expect(before).not.toBe('descending');
+  }, 30_000);
+});

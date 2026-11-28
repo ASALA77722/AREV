@@ -24,7 +24,7 @@ npm run typecheck  # shared, server, web
 | web — navigation mobile | `web/src/test/mobile-drawer.test.tsx` | tiroir mobile : ouverture, focus piégé, fermeture par Échap, verrouillage du défilement, accès aux routes secondaires |
 | web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **120 tests serveur/shared + 81 tests frontend = 201 tests**.
+Total : **120 tests serveur/shared + 82 tests frontend = 202 tests**.
 
 ## Parcours de bout en bout
 

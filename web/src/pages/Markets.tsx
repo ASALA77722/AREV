@@ -141,6 +141,9 @@ export default function MarketsPage() {
     }
   };
 
+  const ariaSort = (key: SortKey): 'ascending' | 'descending' | 'none' =>
+    sort === key ? (dir === 'desc' ? 'descending' : 'ascending') : 'none';
+
   const sortIndicator = (key: SortKey) =>
     sort === key ? <span className="sort-ind">{dir === 'desc' ? '▼' : '▲'}</span> : null;
 
@@ -275,21 +278,21 @@ export default function MarketsPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th style={{ width: 54 }} className="sortable" onClick={() => onSort('rank')}>
+                  <th aria-sort={ariaSort('rank')} style={{ width: 54 }} className="sortable" onClick={() => onSort('rank')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSort('rank'); } }} tabIndex={0} role="columnheader">
                     {t('markets.rank')} {sortIndicator('rank')}
                   </th>
                   <th>{t('markets.asset')}</th>
-                  <th className="sortable" onClick={() => onSort('price')}>
+                  <th aria-sort={ariaSort('price')} className="sortable" onClick={() => onSort('price')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSort('price'); } }} tabIndex={0} role="columnheader">
                     {t('markets.price')} {sortIndicator('price')}
                   </th>
-                  <th className="sortable" onClick={() => onSort('change')}>
+                  <th aria-sort={ariaSort('change')} className="sortable" onClick={() => onSort('change')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSort('change'); } }} tabIndex={0} role="columnheader">
                     {t('markets.change24h')} {sortIndicator('change')}
                   </th>
                   <th className="hide-sm">{t('markets.change7d')}</th>
-                  <th className="sortable" onClick={() => onSort('cap')}>
+                  <th aria-sort={ariaSort('cap')} className="sortable" onClick={() => onSort('cap')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSort('cap'); } }} tabIndex={0} role="columnheader">
                     {t('markets.marketCap')} {sortIndicator('cap')}
                   </th>
-                  <th className="sortable hide-sm" onClick={() => onSort('volume')}>
+                  <th aria-sort={ariaSort('volume')} className="sortable hide-sm" onClick={() => onSort('volume')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSort('volume'); } }} tabIndex={0} role="columnheader">
                     {t('markets.volume')} {sortIndicator('volume')}
                   </th>
                   <th className="hide-sm">{t('markets.change1h')}</th>
