@@ -1,11 +1,21 @@
-# ── AREV — déploiement Render (Blueprint) ────────────────────────────────────
-# Option : disque persistant pour SQLite (sessions, comptes, portefeuilles).
+# ── AREV — déploiement Render ────────────────────────────────────────────────
+# Plan gratuit : le nom du service détermine l'URL publique
+#   https://<nom-du-service>.onrender.com
+# Il doit être unique au niveau mondial (4–63 caractères, minuscules, chiffres,
+# tirets). Choisis-le à l'étape « Name » de la création du Blueprint.
+#
+# Plan gratuit = pas de disque persistant. SQLite vit dans le conteneur
+# (/tmp/arev) : les comptes de démonstration sont recréés à chaque démarrage,
+# mais les données créées par un testeur (portefeuille, alertes, tickets)
+# disparaissent au redéploiement ou après une mise en veille prolongée.
+# Pour les conserver : passer en plan `starter` et décommenter le bloc `disk`.
 services:
   - type: web
     name: arev
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
+    branch: arena/edce6c69-arev
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true
@@ -14,17 +24,19 @@ services:
         value: production
       - key: DATA_MODE
         value: hybrid
+      # Pas de volume sur le plan gratuit : dossier inscriptible du conteneur.
+      - key: DATA_DIR
+        value: /tmp/arev
       - key: TRUST_PROXY
         value: "true"
       - key: COOKIE_SECURE
         value: "true"
-      - key: PUBLIC_URL
-        sync: false
+      # Render fournit RENDER_EXTERNAL_URL ; PUBLIC_URL reste optionnel.
       - key: ADMIN_PASSWORD
         generateValue: true
       - key: DEMO_PASSWORD
         generateValue: true
-    disk:
-      name: arev-data
-      mountPath: /data
-      sizeGB: 1
+    # disk:
+    #   name: arev-data
+    #   mountPath: /data
+    #   sizeGB: 1

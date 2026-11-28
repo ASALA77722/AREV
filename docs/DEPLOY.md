@@ -43,17 +43,33 @@ docker run -d --name arev -p 4000:4000 \
 L'image expose un `HEALTHCHECK` sur `/api/health`, tourne en utilisateur `node`
 et ne contient ni sources TypeScript ni dépendances de développement.
 
-## 2. Render (bouton « New Blueprint »)
+## 2. Render — gratuit, nom d'URL au choix
 
-1. Pousser ce dépôt sur GitHub.
-2. Render → **New** → **Blueprint** → sélectionner le dépôt.
-3. `render.yaml` décrit le service : Docker, disque 1 Go monté sur `/data`,
-   `ADMIN_PASSWORD` généré automatiquement, healthcheck `/api/health`.
-4. Renseigner `PUBLIC_URL` avec l'URL Render (puis redéployer).
+C'est la voie gratuite : Render héberge l'image Docker, l'URL est
+`https://<nom-choisi>.onrender.com`.
 
-Plan `starter` requis pour les disques persistants. Sans disque, SQLite vit dans
-le système de fichiers éphémère : comptes et portefeuilles sont perdus à chaque
-redéploiement.
+1. Créer un compte sur <https://render.com> (aucune carte bancaire pour le plan
+   gratuit).
+2. **New** → **Blueprint** → connecter le dépôt GitHub `ASALA77722/AREV`.
+3. Render lit `render.yaml`. À l'étape de création, le champ **Name** fixe
+   l'URL : `arev-test`, `arev-finance`, … (unique au niveau mondial, 4–63
+   caractères, minuscules/chiffres/tirets). Le nom peut être modifié ensuite
+   dans *Settings → Name*.
+4. **Apply**. Le premier build prend 4–6 min (installation + compilation +
+   image Docker).
+5. `ADMIN_PASSWORD` et `DEMO_PASSWORD` sont générés automatiquement : les lire
+   dans *Environment*. Les identifiants de démonstration affichés dans le README
+   ne fonctionnent alors **pas** — utiliser ceux du dashboard.
+
+**Limites du plan gratuit, à assumer pour une phase de test :**
+
+- mise en veille après 15 min sans visite → premier chargement ~50 s ;
+- pas de disque persistant → les données créées par un testeur sont perdues au
+  redéploiement (les comptes `admin`/`demo` sont recréés à chaque démarrage) ;
+- 750 h d'instance/mois, largement suffisant pour un service unique.
+
+Pour conserver les données : plan `starter` (~7 $/mois), puis décommenter le
+bloc `disk` de `render.yaml` et remettre `DATA_DIR=/data`.
 
 ## 3. Fly.io
 

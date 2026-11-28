@@ -134,8 +134,20 @@ export const config = {
   },
 
   /** Adresse publique utilisée dans les documents et exports. */
-  publicUrl: process.env.PUBLIC_URL ?? 'http://localhost:4000',
+  publicUrl: resolvePublicUrl(process.env),
 } as const;
+
+/**
+ * Adresse publique, y compris quand l'hébergeur la fournit lui-même :
+ * Render expose `RENDER_EXTERNAL_URL`, Fly.io `FLY_APP_NAME`. Sans cela,
+ * l'origin guard refuserait les requêtes de l'URL publique.
+ */
+export function resolvePublicUrl(env: NodeJS.ProcessEnv): string {
+  if (env.PUBLIC_URL) return env.PUBLIC_URL;
+  if (env.RENDER_EXTERNAL_URL) return env.RENDER_EXTERNAL_URL.replace(/\/+$/, '');
+  if (env.FLY_APP_NAME) return `https://${env.FLY_APP_NAME}.fly.dev`;
+  return 'http://localhost:4000';
+}
 
 export function ensureDataDir(): void {
   const dir = dirname(config.dbPath);
