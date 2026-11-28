@@ -7,7 +7,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Shell, ScrollToTop, SiteFooter } from './components/Shell';
 import { SunMark } from './brand/Logo';
 import { Button } from './components/ui';
-import { usePrefs } from './providers/app';
+import { ToastViewport, usePrefs } from './providers/app';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Markets = lazy(() => import('./pages/Markets'));
@@ -112,6 +112,7 @@ export function App() {
     <>
       {intro ? <Intro onDone={() => setIntro(false)} /> : null}
       <ScrollToTop />
+      <ToastViewport />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<Shell />}>

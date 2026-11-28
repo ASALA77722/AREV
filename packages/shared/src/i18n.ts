@@ -31,6 +31,9 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
 };
 
 const en = {
+  'radar.change24hAbove': "24h change above (%)",
+  'radar.change24hBelow': "24h change below (%)",
+  'radar.volumeAbove': "24h volume above",
   'compare.indexedSub': "Indexed to 100 at window start · {timeframe}",
   'support.bugItemUrl': "the URL path where it happened;",
   'support.bugItemExpected': "what you expected vs. what you saw;",
@@ -569,6 +572,9 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const fr: Dict = {
+  'radar.change24hAbove': "Variation 24 h au-dessus de (%)",
+  'radar.change24hBelow': "Variation 24 h en dessous de (%)",
+  'radar.volumeAbove': "Volume 24 h au-dessus de",
   'compare.indexedSub': "Base 100 au début de la fenêtre · {timeframe}",
   'support.bugItemUrl': "le chemin de la page où cela s’est produit ;",
   'support.bugItemExpected': "ce que vous attendiez et ce que vous avez vu ;",
@@ -1105,6 +1111,9 @@ const fr: Dict = {
 };
 
 const es: Dict = {
+  'radar.change24hAbove': "Cambio 24 h por encima de (%)",
+  'radar.change24hBelow': "Cambio 24 h por debajo de (%)",
+  'radar.volumeAbove': "Volumen 24 h por encima de",
   'compare.indexedSub': "Base 100 al inicio de la ventana · {timeframe}",
   'support.bugItemUrl': "la ruta donde ocurrió;",
   'support.bugItemExpected': "lo que esperabas y lo que viste;",
@@ -1641,6 +1650,9 @@ const es: Dict = {
 };
 
 const de: Dict = {
+  'radar.change24hAbove': "24h-Änderung über (%)",
+  'radar.change24hBelow': "24h-Änderung unter (%)",
+  'radar.volumeAbove': "24h-Volumen über",
   'compare.indexedSub': "Auf 100 indexiert zu Fensterbeginn · {timeframe}",
   'support.bugItemUrl': "den Pfad, an dem es passierte;",
   'support.bugItemExpected': "was Sie erwarteten und was Sie sahen;",
@@ -2177,6 +2189,9 @@ const de: Dict = {
 };
 
 const it: Dict = {
+  'radar.change24hAbove': "Variazione 24h sopra (%)",
+  'radar.change24hBelow': "Variazione 24h sotto (%)",
+  'radar.volumeAbove': "Volume 24h sopra",
   'compare.indexedSub': "Base 100 all’inizio della finestra · {timeframe}",
   'support.bugItemUrl': "il percorso in cui è successo;",
   'support.bugItemExpected': "cosa ti aspettavi e cosa hai visto;",
@@ -2713,6 +2728,9 @@ const it: Dict = {
 };
 
 const pt: Dict = {
+  'radar.change24hAbove': "Variação 24 h acima de (%)",
+  'radar.change24hBelow': "Variação 24 h abaixo de (%)",
+  'radar.volumeAbove': "Volume 24 h acima de",
   'compare.indexedSub': "Base 100 no início da janela · {timeframe}",
   'support.bugItemUrl': "o caminho onde aconteceu;",
   'support.bugItemExpected': "o que esperava e o que viu;",
@@ -3249,6 +3267,9 @@ const pt: Dict = {
 };
 
 const hy: Dict = {
+  'radar.change24hAbove': "24-ժամյա փոփոխությունը բարձր է (%)",
+  'radar.change24hBelow': "24-ժամյա փոփոխությունը ցածր է (%)",
+  'radar.volumeAbove': "24-ժամյա ծավալը բարձր է",
   'compare.indexedSub': "Հիմք 100՝ պատուհանի սկզբում · {timeframe}",
   'support.bugItemUrl': "այն ուղին, որտեղ դա տեղի է ունեցել.",
   'support.bugItemExpected': "թե ինչ էիք սպասում և ինչ տեսաք.",
@@ -3785,6 +3806,9 @@ const hy: Dict = {
 };
 
 const ar: Dict = {
+  'radar.change24hAbove': "تغيّر 24 ساعة أعلى من (٪)",
+  'radar.change24hBelow': "تغيّر 24 ساعة أدنى من (٪)",
+  'radar.volumeAbove': "حجم 24 ساعة أعلى من",
   'compare.indexedSub': "مرساة عند 100 في بداية النافذة · {timeframe}",
   'support.bugItemUrl': "مسار الصفحة حيث حدث؛",
   'support.bugItemExpected': "ما توقعته وما رأيته؛",
@@ -4321,6 +4345,9 @@ const ar: Dict = {
 };
 
 const ru: Dict = {
+  'radar.change24hAbove': "Изменение за 24 ч выше (%)",
+  'radar.change24hBelow': "Изменение за 24 ч ниже (%)",
+  'radar.volumeAbove': "Объём за 24 ч выше",
   'compare.indexedSub': "База 100 на начало окна · {timeframe}",
   'support.bugItemUrl': "путь страницы, где это произошло;",
   'support.bugItemExpected': "что вы ожидали и что увидели;",

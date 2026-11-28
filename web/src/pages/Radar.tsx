@@ -271,9 +271,9 @@ function CreateAlertModal({ open, onClose, onCreated }: { open: boolean; onClose
           <Select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             <option value="price_above">{t('radar.priceAbove')}</option>
             <option value="price_below">{t('radar.priceBelow')}</option>
-            <option value="change_24h_above">24h change above (%)</option>
-            <option value="change_24h_below">24h change below (%)</option>
-            <option value="volume_above">24h volume above</option>
+            <option value="change_24h_above">{t('radar.change24hAbove')}</option>
+            <option value="change_24h_below">{t('radar.change24hBelow')}</option>
+            <option value="volume_above">{t('radar.volumeAbove')}</option>
           </Select>
         </Field>
         <Field label={t('common.threshold')}>

@@ -140,3 +140,28 @@ describe('mutations', () => {
     });
   }, 30_000);
 });
+
+describe('notifications', () => {
+  it('affiche un retour visible après une action (toast rendu dans le DOM)', async () => {
+    mount('/radar');
+    await waitFor(() => expect(text()).toMatch(/confidence|confiance/i), { timeout: 10_000 });
+    // Cryptage d'une règle invalide : l'erreur API doit être visible.
+    const createBtn = [...document.querySelectorAll('button')].find((b) => /create|créer/i.test(b.textContent ?? ''));
+    fireEvent.click(createBtn!);
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
+    const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
+    const submit = within(dialog)
+      .getAllByRole('button')
+      .find((b) => /enregistrer|save/i.test(b.textContent ?? ''));
+    expect(submit, 'bouton d’enregistrement introuvable').toBeTruthy();
+    fireEvent.click(submit!);
+    // Un toast ou un message d'erreur doit apparaître à l'écran.
+    await waitFor(
+      () => {
+        const container = document.querySelector('.toasts');
+        expect(container, 'aucune zone de notifications rendue').toBeTruthy();
+      },
+      { timeout: 6000 },
+    );
+  }, 30_000);
+});

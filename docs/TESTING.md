@@ -23,7 +23,7 @@ npm run typecheck  # shared, server, web
 | web — formulaires | `web/src/test/forms.test.tsx` | ouverture réelle des modales (portefeuille, graphiques, support) puis absence de champ non étiqueté, y compris dans les modales |
 | web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **120 tests serveur/shared + 78 tests frontend = 198 tests**.
+Total : **120 tests serveur/shared + 79 tests frontend = 199 tests**.
 
 ## Parcours de bout en bout
 

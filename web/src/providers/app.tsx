@@ -13,6 +13,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { Check, Info, X, XCircle } from 'lucide-react';
 import {
   DICTIONARIES,
   LOCALE_META,
@@ -59,6 +60,44 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ toasts, push, dismiss }), [toasts, push, dismiss]);
   return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
+}
+
+/**
+ * Rendu des notifications. Sans ce composant, `push()` alimentait un état que
+ * rien n'affichait : les erreurs API et les confirmations restaient invisibles.
+ */
+export function ToastViewport() {
+  const { toasts, dismiss } = useToast();
+  const { t } = usePrefs();
+  if (toasts.length === 0) return null;
+  return (
+    <div className="toasts" role="region" aria-label={t('common.dismiss')}>
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className={`toast toast--${toast.kind}`}
+          role={toast.kind === 'error' ? 'alert' : 'status'}
+          aria-live={toast.kind === 'error' ? 'assertive' : 'polite'}
+        >
+          <span className="toast__icon" aria-hidden>
+            {toast.kind === 'error' ? <XCircle size={15} /> : toast.kind === 'success' ? <Check size={15} /> : <Info size={15} />}
+          </span>
+          <div className="toast__body">
+            <div className="toast__title">{toast.title}</div>
+            {toast.message ? <div className="toast__msg">{toast.message}</div> : null}
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm btn--icon"
+            aria-label={t('common.dismiss')}
+            onClick={() => dismiss(toast.id)}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function useToast(): ToastContextValue {
