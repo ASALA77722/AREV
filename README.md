@@ -165,6 +165,14 @@ via `Intl`. Le slogan de marque reste non traduit.
 
 ## Mise en ligne
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ASALA77722/AREV)
+
+Un clic : Render lit `render.yaml` (plan gratuit, Docker, healthcheck) et demande
+seulement le **nom du service**, qui devient l'adresse
+`https://<nom>.onrender.com`. Le premier build prend 6 à 10 minutes.
+Détails et alternatives (Fly.io, VPS, Docker local) : [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+
 Un seul processus sert l'API et la SPA. Trois chemins documentés dans
 [`docs/DEPLOY.md`](docs/DEPLOY.md) : image Docker (`Dockerfile`), blueprint Render
 (`render.yaml`), Fly.io (`fly.toml`). Node ≥ 22.5 requis (module `node:sqlite`),

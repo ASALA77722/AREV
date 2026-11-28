@@ -49,7 +49,7 @@ C'est la voie gratuite : Render héberge l'image Docker, l'URL est
 `https://<nom-choisi>.onrender.com`.
 
 1. Créer un compte sur <https://render.com> (aucune carte bancaire pour le plan
-   gratuit).
+   gratuit), ou cliquer directement sur le bouton `Deploy to Render` du README.
 2. **New** → **Blueprint** → connecter le dépôt GitHub `ASALA77722/AREV`.
    *Ne pas* choisir « Static Site » : AREV a un serveur (API + SQLite), il faut
    un **Web Service** — c'est ce que crée le Blueprint.
