@@ -26,7 +26,7 @@ npm run typecheck  # shared, server, web
 | web — erreurs | `web/src/test/errors.test.tsx` | panne d’API : message visible + action de reprise, catalogue indisponible sans valeur inventée |
 | web — interactions | `web/src/test/interactions.test.tsx` | personnalisation du tableau de bord (masquage, persistance, réinitialisation), palette ⌘K/Ctrl+K (filtre, fermeture Échap), création réelle d'une alerte et d'un portefeuille virtuel |
 
-Total : **126 tests serveur/shared + 86 tests frontend = 212 tests**.
+Total : **126 tests serveur/shared + 88 tests frontend = 214 tests**.
 
 ## Mise en ligne (préview Arena)
 

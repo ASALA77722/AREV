@@ -178,13 +178,16 @@ export function Shell() {
       ) : null}
 
       <div className="main">
-        <header className="topbar">
+        <header className={`topbar${isMobile ? ' topbar--branded' : ''}`}>
           {isMobile ? (
-            <Link to="/" className="topbar__mobile-brand" aria-label="AREV home">
+            <Link to="/" className="brand-lockup" aria-label="AREV home">
               <span style={{ color: 'var(--accent)', display: 'grid', placeItems: 'center' }}>
-                <SunMark size={24} ring={false} />
+                <SunMark size={34} ring={false} />
               </span>
-              AREV
+              <span className="brand-lockup__text">
+                <span className="brand-lockup__name">AREV</span>
+                <span className="brand-lockup__tag">{t('brand.slogan').replace(/\.$/, '')}</span>
+              </span>
             </Link>
           ) : null}
           <div className="searchbox" onClick={() => setSearchOpen(true)}>
