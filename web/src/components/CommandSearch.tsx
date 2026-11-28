@@ -89,6 +89,11 @@ export function CommandSearch({ onClose }: { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('markets.searchCoins')}
             aria-label={t('markets.searchCoins')}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="arev-command-results"
+            aria-autocomplete="list"
+            aria-activedescendant={results[active] ? `arev-command-option-${active}` : undefined}
             style={{ flex: 1, fontSize: 14, background: 'none' }}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') {
@@ -106,14 +111,19 @@ export function CommandSearch({ onClose }: { onClose: () => void }) {
           />
           {loading ? <span className="spinner" /> : <kbd style={{ fontSize: 10, color: 'var(--text-faint)' }}>ESC</kbd>}
         </div>
-        <ul style={{ maxHeight: 380, overflowY: 'auto', padding: 6 }} role="listbox">
+        <ul
+          id="arev-command-results"
+          style={{ maxHeight: 380, overflowY: 'auto', padding: 6 }}
+          role="listbox"
+          aria-label={t('markets.searchCoins')}
+        >
           {results.length === 0 ? (
             <li style={{ padding: '22px 14px', textAlign: 'center', color: 'var(--text-faint)', fontSize: 12.5 }}>
               {query ? t('common.noResults') : t('common.search')}
             </li>
           ) : (
             results.map((r, i) => (
-              <li key={`${r.kind}-${r.to}`} role="option" aria-selected={i === active}>
+              <li key={`${r.kind}-${r.to}`} id={`arev-command-option-${i}`} role="option" aria-selected={i === active}>
                 <button
                   onClick={() => go(r.to)}
                   onMouseEnter={() => setActive(i)}

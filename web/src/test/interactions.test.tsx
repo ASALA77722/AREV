@@ -90,7 +90,7 @@ describe('palette de commandes', () => {
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-    const input = within(dialog).getByRole('textbox') as HTMLInputElement;
+    const input = within(dialog).getByRole('combobox') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'ether' } });
     await waitFor(() => expect(dialog.textContent).toMatch(/Ethereum/i), { timeout: 5000 });
     fireEvent.keyDown(input, { key: 'Escape' });
