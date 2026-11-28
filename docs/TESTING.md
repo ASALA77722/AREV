@@ -24,6 +24,18 @@ npm run typecheck  # shared, server, web
 
 Total : **109 tests serveur/shared + 69 tests frontend = 178 tests**.
 
+## Parcours de bout en bout
+
+```bash
+npm run dev:server            # ou npm run build && npm start
+npm run e2e                   # 25 vérifications sur l'API réelle
+BASE_URL=http://127.0.0.1:5173 npm run e2e   # via le proxy Vite
+```
+
+`scripts/e2e-flow.mjs` exerce un parcours complet : connexion, données publiques,
+favoris, alerte, ordre simulé, export CSV, configuration de graphique, ticket de
+support, réinitialisation et révocation de session.
+
 ## Fixtures
 
 Les tests frontend n'utilisent pas de données inventées : `scripts/capture-fixtures.mjs`

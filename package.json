@@ -16,7 +16,8 @@
     "start": "npm run start -w @arev/server",
     "test": "npm run test -w @arev/shared && npm run test -w @arev/server && npm run test -w @arev/web",
     "typecheck": "npm run typecheck -w @arev/shared && npm run typecheck -w @arev/server && npm run typecheck -w @arev/web",
-    "test:api": "node scripts/capture-fixtures.mjs"
+    "test:api": "node scripts/capture-fixtures.mjs",
+    "e2e": "node scripts/e2e-flow.mjs"
   },
   "engines": {
     "node": ">=22.5.0"

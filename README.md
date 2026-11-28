@@ -166,8 +166,9 @@ via `Intl`. Le slogan de marque reste non traduit.
 ## Tests
 
 ```bash
-npm test               # shared + server + web
+npm test               # shared + server + web (178 tests)
 npm run typecheck      # les 3 workspaces
+npm run e2e            # parcours complet sur l'API démarrée
 ```
 
 | Suite | Fichiers | Contenu |
