@@ -173,9 +173,9 @@ npm run e2e            # parcours complet sur l'API démarrée
 
 | Suite | Fichiers | Contenu |
 |---|---|---|
-| `packages/shared/test` | 1 | formatage, complétude et non-vacuité des 9 dictionnaires (13 tests) |
+| `packages/shared/test` | 1 | formatage, complétude des 9 dictionnaires, absence de libellé non traduit (14 tests) |
 | `server/test` | 5 | indicateurs techniques, sécurité crypto, parsing/dédup news, cohérence du catalogue, API d'intégration (106 tests) |
-| `web/src/test` | 6 | rendu des 28 routes (avec vraies réponses API capturées), comportements, garanties de conformité, accessibilité, formulaires, interactions, préférences, navigation mobile et états d’erreur (84 tests) |
+| `web/src/test` | 8 | rendu des 28 routes (avec vraies réponses API capturées), comportements, garanties de conformité, accessibilité, formulaires, interactions, préférences, navigation mobile et états d’erreur (84 tests) |
 
 Les tests frontend utilisent des **fixtures capturées depuis le serveur réel**
 (`npm run test:api` régénère `web/src/test/fixtures.ts`), pas des données
