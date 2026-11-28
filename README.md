@@ -163,6 +163,20 @@ via `Intl`. Le slogan de marque reste non traduit.
 
 ---
 
+## Mise en ligne
+
+Un seul processus sert l'API et la SPA. Trois chemins documentés dans
+[`docs/DEPLOY.md`](docs/DEPLOY.md) : image Docker (`Dockerfile`), blueprint Render
+(`render.yaml`), Fly.io (`fly.toml`). Node ≥ 22.5 requis (module `node:sqlite`),
+volume persistant pour SQLite monté sur `/data`.
+
+```bash
+docker build -t arev . && docker run -p 4000:4000 -v arev-data:/data arev
+```
+
+La CI GitHub (`.github/workflows/ci.yml`) rejoue typecheck, tests, build **et**
+construit l'image pour vérifier qu'elle répond réellement (`/api/health`, SPA).
+
 ## Tests
 
 ```bash

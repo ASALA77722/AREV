@@ -1,0 +1,35 @@
+# ── AREV — déploiement Fly.io ────────────────────────────────────────────────
+# fly launch --no-deploy  puis  fly volumes create arev_data --size 1  puis  fly deploy
+app = "arev"
+primary_region = "cdg"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  DATA_MODE = "hybrid"
+  TRUST_PROXY = "true"
+  COOKIE_SECURE = "true"
+
+[[mounts]]
+  source = "arev_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

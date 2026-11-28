@@ -1,0 +1,30 @@
+# ── AREV — déploiement Render (Blueprint) ────────────────────────────────────
+# Option : disque persistant pour SQLite (sessions, comptes, portefeuilles).
+services:
+  - type: web
+    name: arev
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_MODE
+        value: hybrid
+      - key: TRUST_PROXY
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: PUBLIC_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_PASSWORD
+        generateValue: true
+    disk:
+      name: arev-data
+      mountPath: /data
+      sizeGB: 1
