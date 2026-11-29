@@ -5,8 +5,15 @@
  */
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, BellPlus, Radar as RadarIcon, Trash2 } from 'lucide-react';
-import { formatDateTime, formatNumber, formatRelative, type MessageKey, type SignalKind } from '@arev/shared';
+import { ArrowRight, Bell, BellPlus, ChevronDown, Radar as RadarIcon, Trash2 } from 'lucide-react';
+import {
+  formatDateTime,
+  formatNumber,
+  formatRelative,
+  type MessageKey,
+  type RadarSignal,
+  type SignalKind,
+} from '@arev/shared';
 import { useAuth, usePrefs, useToast, useApiError } from '../providers/app';
 import { useAlerts, useRadar, invalidate } from '../lib/hooks';
 import { api } from '../lib/api';
@@ -103,55 +110,9 @@ export default function RadarPage() {
       ) : signals.length === 0 ? (
         <EmptyState icon={<RadarIcon size={22} />} title={t('common.noResults')} description={t('radar.noAnomaly')} />
       ) : (
-        <div className="stack" style={{ gap: 10 }}>
-          {signals.map((s) => (
-            <Card key={s.id} className="card--hover" style={{ padding: 13 }}>
-              <div className="row row--wrap" style={{ gap: 10 }}>
-                <Badge
-                  tone={s.kind === 'price_spike' ? 'up' : s.kind === 'price_drop' ? 'down' : s.kind === 'new_asset' ? 'accent' : 'warn'}
-                >
-                  {t(SIGNAL_LABELS[s.kind] as MessageKey)}
-                </Badge>
-                <Link to={`/coins/${encodeURIComponent(s.assetId)}`} className="row" style={{ gap: 6, fontWeight: 500 }}>
-                  {s.assetSymbol}
-                  <span className="faint" style={{ fontSize: 11 }}>{s.assetName}</span>
-                </Link>
-                <span className="spacer" />
-                <Badge tone={s.confidence === 'high' ? 'up' : s.confidence === 'medium' ? 'warn' : 'neutral'}>
-                  {t('radar.confidence')}: {s.confidence}
-                </Badge>
-              </div>
-              <div className="row row--wrap" style={{ gap: 18, marginTop: 9, fontSize: 12 }}>
-                <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    {t('radar.observed')}
-                  </div>
-                  <div className="mono">{formatSignalValue(s.metric, s.observedValue, dateLocale)}</div>
-                </div>
-                <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    {t('radar.comparison')}
-                  </div>
-                  <div className="mono">{formatSignalValue(s.metric, s.comparisonValue, dateLocale)}</div>
-                </div>
-                <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.window')}</div>
-                  <div className="mono">{s.window}</div>
-                </div>
-                <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.source')}</div>
-                  <div className="mono">{s.provenance.source}</div>
-                </div>
-                <div>
-                  <div className="faint" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common.freshness')}</div>
-                  <div className="mono" title={formatDateTime(s.provenance.fetchedAt, dateLocale)}>
-                    {formatRelative(s.provenance.fetchedAt, dateLocale)}
-                  </div>
-                </div>
-                <div className="spacer" />
-                <span className="faint" style={{ fontSize: 11 }}>{formatDateTime(s.at, dateLocale)}</span>
-              </div>
-            </Card>
+        <div className="rd-signals">
+          {signals.map((s, index) => (
+            <SignalCard key={s.id} signal={s} lead={index === 0} />
           ))}
         </div>
       )}
@@ -282,5 +243,67 @@ function CreateAlertModal({ open, onClose, onCreated }: { open: boolean; onClose
         <Alert tone="warn">{t('radar.notAdvice')}</Alert>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Un signal : la première carte est mise en avant (type de signal, actif,
+ * écart observé en grand), les suivantes sont des lignes compactes dont le
+ * détail s'ouvre à la demande. Mêmes données, aucune répétition visuelle.
+ */
+function SignalCard({ signal: s, lead }: { signal: RadarSignal; lead: boolean }) {
+  const { t, dateLocale } = usePrefs();
+  const [open, setOpen] = useState(false);
+  const tone = s.kind === 'price_spike' ? 'up' : s.kind === 'price_drop' ? 'down' : s.kind === 'new_asset' ? 'accent' : 'warn';
+  const delta =
+    s.comparisonValue != null && s.observedValue != null && s.comparisonValue !== 0
+      ? ((s.observedValue - s.comparisonValue) / s.comparisonValue) * 100
+      : null;
+  const rows: [string, string][] = [
+    [t('radar.observed'), formatSignalValue(s.metric, s.observedValue, dateLocale)],
+    [t('radar.comparison'), formatSignalValue(s.metric, s.comparisonValue, dateLocale)],
+    [t('common.window'), s.window],
+    [t('common.source'), s.provenance.source],
+    [t('common.freshness'), formatRelative(s.provenance.fetchedAt, dateLocale)],
+  ];
+  return (
+    <article className={`rd-signal${lead ? ' rd-signal--lead' : ''}`}>
+      <button type="button" className="rd-signal__head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <span className={`rd-signal__kind rd-signal__kind--${tone}`}>{t(SIGNAL_LABELS[s.kind] as MessageKey)}</span>
+        <span className="rd-signal__asset">
+          <span className="rd-signal__sym">{s.assetSymbol}</span>
+          <span className="rd-signal__name">{s.assetName}</span>
+        </span>
+        {delta != null ? (
+          <span className={`rd-signal__delta${delta < 0 ? ' is-down' : ''}`}>
+            {delta > 0 ? '+' : ''}
+            {delta.toFixed(1)}%
+          </span>
+        ) : null}
+        <ChevronDown size={15} className={`rd-signal__chev${open ? ' is-open' : ''}`} />
+      </button>
+      {lead || open ? (
+        <dl className="rd-signal__detail">
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>{t('radar.confidence')}</dt>
+            <dd>{s.confidence}</dd>
+          </div>
+        </dl>
+      ) : null}
+      {lead ? (
+        <div className="rd-signal__foot">
+          <Link to={`/coins/${encodeURIComponent(s.assetId)}`} className="rd-signal__link">
+            {t('common.viewMore')} <ArrowRight size={13} />
+          </Link>
+          <span className="faint">{formatDateTime(s.at, dateLocale)}</span>
+        </div>
+      ) : null}
+    </article>
   );
 }

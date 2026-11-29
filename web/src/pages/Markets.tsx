@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Filter, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { Filter, Search, SlidersHorizontal, Star, TrendingUp, X } from 'lucide-react';
 import { formatCurrency, formatPercent, type AssetVerification, type AssetWithQuote } from '@arev/shared';
 import { usePrefs, useWatchlist } from '../providers/app';
 import { useCatalog } from '../lib/hooks';
@@ -274,15 +274,50 @@ export default function MarketsPage() {
         />
       ) : (
         <>
-          {/* Mobile : une carte tactile par actif. Un tableau de 620 px qui
-              défile horizontalement n'est pas une interface téléphone. */}
-          <ul className="coin-list">
-            {visible.map((a) => (
-              <li key={`m-${a.id}`}>
-                <CoinCard asset={a} onOpen={() => navigate(`/coins/${encodeURIComponent(a.id)}`)} />
-              </li>
-            ))}
-          </ul>
+          {/* Mobile : hiérarchie au lieu d'une liste uniforme.
+              1. l'actif de tête en carte vedette (logo, prix, variation, courbe) ;
+              2. deux raccourcis (favoris, plus fortes variations) ;
+              3. les autres actifs, groupés par capitalisation. */}
+          {!onlyFavorites && visible.length > 2 ? (
+            <div className="mk-mobile">
+              <FeaturedAsset asset={visible[0]} onOpen={() => navigate(`/coins/${encodeURIComponent(visible[0].id)}`)} />
+
+              <div className="mk-shortcuts">
+                <button
+                  type="button"
+                  className="mk-shortcut"
+                  aria-pressed={onlyFavorites}
+                  onClick={() => setOnlyFavorites(true)}
+                >
+                  <Star size={17} />
+                  <span>{t('markets.favorites')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="mk-shortcut"
+                  aria-pressed={sort === 'change'}
+                  onClick={() => onSort('change')}
+                >
+                  <TrendingUp size={17} />
+                  <span>{t('markets.change24h')}</span>
+                </button>
+              </div>
+
+              <GroupList
+                title={t('markets.marketCap')}
+                assets={visible.slice(1)}
+                onOpen={(id) => navigate(`/coins/${encodeURIComponent(id)}`)}
+              />
+            </div>
+          ) : (
+            <ul className="coin-list">
+              {visible.map((a) => (
+                <li key={`m-${a.id}`}>
+                  <CoinCard asset={a} onOpen={() => navigate(`/coins/${encodeURIComponent(a.id)}`)} />
+                </li>
+              ))}
+            </ul>
+          )}
 
           <div className="table-wrap hide-sm">
             <table className="table">
@@ -443,6 +478,78 @@ function CoinCard({ asset, onOpen }: { asset: AssetWithQuote; onOpen: () => void
         <span className="spacer" />
         <FavoriteButton assetId={asset.id} symbol={asset.symbol} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Carte vedette : l'actif de tête, traité comme un élément d'interface et non
+ * comme une ligne de liste. La courbe vient de la série réelle de l'actif.
+ */
+function FeaturedAsset({ asset, onOpen }: { asset: AssetWithQuote; onOpen: () => void }) {
+  const { t, dateLocale } = usePrefs();
+  const q = asset.quote;
+  const up = (q?.change24h ?? 0) >= 0;
+  return (
+    <button type="button" className="mk-featured" onClick={onOpen}>
+      <span className="mk-featured__top">
+        <AssetLogo asset={asset} size="lg" />
+        <span className="mk-featured__id">
+          <span className="mk-featured__name">{asset.name}</span>
+          <span className="mk-featured__sym">{asset.symbol}</span>
+        </span>
+        <span className={`mk-featured__badge${up ? '' : ' is-down'}`}>
+          {q?.change24h == null ? '—' : formatPercent(q.change24h, dateLocale)}
+        </span>
+      </span>
+      <span className="mk-featured__price">
+        {q?.price != null ? formatCurrency(q.price, { locale: dateLocale }) : '—'}
+      </span>
+      <span className="mk-featured__cap">
+        {t('markets.marketCap')} · {q?.marketCap != null ? formatCurrency(q.marketCap, { locale: dateLocale, compact: true }) : '—'}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Liste groupée : un en-tête de section, puis des lignes compactes. Évite
+ * l'empilement de cartes identiques qui rend l'écran monotone.
+ */
+function GroupList({ title, assets, onOpen }: { title: string; assets: AssetWithQuote[]; onOpen: (id: string) => void }) {
+  const { t, dateLocale } = usePrefs();
+  if (assets.length === 0) return null;
+  return (
+    <div className="mk-group">
+      <div className="mk-group__head">
+        <span>{title}</span>
+        <span className="faint">{assets.length}</span>
+      </div>
+      <ul>
+        {assets.map((a) => {
+          const q = a.quote;
+          const up = (q?.change24h ?? 0) >= 0;
+          return (
+            <li key={a.id}>
+              <button type="button" className="mk-row" onClick={() => onOpen(a.id)}>
+                <AssetLogo asset={a} size="sm" />
+                <span className="mk-row__id">
+                  <span className="mk-row__name">{a.name}</span>
+                  <span className="mk-row__sym">{a.symbol}</span>
+                </span>
+                <span className="mk-row__nums">
+                  <span className="mk-row__price">
+                    {q?.price != null ? formatCurrency(q.price, { locale: dateLocale }) : '—'}
+                  </span>
+                  <span className={`mk-row__change${up ? '' : ' is-down'}`}>
+                    {q?.change24h == null ? t('common.noData') : formatPercent(q.change24h, dateLocale)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

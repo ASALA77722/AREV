@@ -95,41 +95,36 @@ export default function NewsPage() {
             />
           ) : (
             <div className="stack" style={{ gap: 10 }}>
-              {filtered.map((n) => (
-                <Card key={n.id} className="card--hover" style={{ padding: 14 }}>
+              {filtered.map((n, index) => (
+                <Card key={n.id} className={`card--hover news-card${index === 0 ? ' news-card--lead' : ''}`}>
                   <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="row row--wrap" style={{ gap: 6, marginBottom: 5 }}>
-                        <Badge tone="neutral">{n.source}</Badge>
-                        {n.categories.slice(0, 3).map((c) => (
-                          <Badge key={c} tone="accent">
-                            {c}
-                          </Badge>
-                        ))}
-                        {n.assets.slice(0, 3).map((a) => (
-                          <Link key={a.assetId} to={`/coins/${a.assetId}`} className="badge badge--neutral" title={`${a.symbol} · ${a.assetId}`}>
+                      <div className="news-card__meta">
+                        <span className="news-card__source">{n.source}</span>
+                        {n.assets.slice(0, 2).map((a) => (
+                          <Link key={a.assetId} to={`/coins/${a.assetId}`} className="news-card__asset" title={`${a.symbol} · ${a.assetId}`}>
                             {a.symbol}
                           </Link>
                         ))}
-                        {news.demo ? <Badge tone="demo">DEMO</Badge> : null}
+                        {news.demo ? <span className="news-card__demo" title={t('common.synthetic')}>DEMO</span> : null}
                       </div>
-                      <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" style={{ display: 'block' }}>
-                        <h3 style={{ fontSize: 15, lineHeight: 1.4, marginBottom: 4 }}>{n.title}</h3>
+                      <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" className="news-card__link">
+                        <h3 className="news-card__title">{n.title}</h3>
                         {n.summary ? (
-                          <p style={{ fontSize: 12.5, color: 'var(--text-dim)', lineHeight: 1.6 }}>
-                            {n.summary.length > 220 ? `${n.summary.slice(0, 217)}…` : n.summary}
+                          <p className="news-card__summary">
+                            {n.summary.length > 150 ? `${n.summary.slice(0, 147)}…` : n.summary}
                           </p>
                         ) : null}
                       </a>
-                      <div className="row row--wrap faint" style={{ fontSize: 11, gap: 8, marginTop: 6 }}>
+                      <div className="news-card__foot">
                         <time dateTime={n.publishedAt} title={formatDateTime(n.publishedAt, dateLocale)}>
                           {formatRelative(n.publishedAt, dateLocale)}
                         </time>
                         <span>·</span>
                         <span>{n.sourceDomain}</span>
                         <span className="spacer" />
-                        <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" className="row" style={{ gap: 4, color: 'var(--accent)' }}>
-                          {t('news.readSource')} <ExternalLink size={11} />
+                        <a href={n.url} target="_blank" rel="noopener noreferrer nofollow" className="news-card__open">
+                          {t('news.readSource')} <ExternalLink size={12} />
                         </a>
                       </div>
                     </div>

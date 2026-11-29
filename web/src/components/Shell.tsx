@@ -181,13 +181,10 @@ export function Shell() {
         <header className={`topbar${isMobile ? ' topbar--branded' : ''}`}>
           {isMobile ? (
             <Link to="/" className="brand-lockup" aria-label="AREV home">
-              <span style={{ color: 'var(--accent)', display: 'grid', placeItems: 'center' }}>
-                <SunMark size={34} ring={false} />
+              <span className="brand-lockup__mark">
+                <SunMark size={22} ring={false} />
               </span>
-              <span className="brand-lockup__text">
-                <span className="brand-lockup__name">AREV</span>
-                <span className="brand-lockup__tag">{t('brand.slogan').replace(/\.$/, '')}</span>
-              </span>
+              <span className="brand-lockup__name">AREV</span>
             </Link>
           ) : null}
           <div className="searchbox hide-on-mobile" onClick={() => setSearchOpen(true)}>
@@ -227,16 +224,16 @@ export function Shell() {
 
         <main className="content" id="main" key={location.pathname}>
           {downProviders.length > 0 ? (
-            <div className="mode-banner" role="status">
-              <ShieldAlert size={14} />
-              <span>
-                <strong>{t('common.synthetic')}</strong> — {t('status.providerDown')}{' '}
-                <Link to="/status" style={{ textDecoration: 'underline' }}>
-                  {t('footer.status')}
+            <div className="mode-banner mode-banner--slim" role="status">
+              <span className="dot dot--off" aria-hidden />
+              <span className="mode-banner__text">
+                {t('common.synthetic')}
+                <Link to="/status" className="mode-banner__link">
+                  {t('common.learnMore')}
                 </Link>
               </span>
-              <button onClick={() => navigate('/status')} aria-label={t('common.viewMore')}>
-                <X size={13} />
+              <button onClick={() => navigate('/status')} aria-label={t('common.learnMore')}>
+                <X size={12} />
               </button>
             </div>
           ) : null}
