@@ -726,7 +726,14 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="page-head">
+      {/*
+        Sur mobile, la maquette ne montre aucun en-tête de page : l'écran
+        commence directement par la carte marché. Le titre reste présent pour
+        l'accessibilité (h1 masqué visuellement) et réapparaît en grand à partir
+        de la tablette, où la sidebar remplace la barre d'onglets.
+      */}
+      <h1 className="sr-only">{t('nav.dashboard')}</h1>
+      <div className="page-head page-head--desktop">
         <div>
           <span className="eyebrow">{t('brand.slogan')}</span>
           <h1 style={{ marginTop: 6 }}>{t('nav.dashboard')}</h1>
@@ -763,7 +770,20 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
-
+      <div className="page-head__actions page-head__actions--mobile">
+        <Segmented
+          value={view}
+          onChange={changeView}
+          label={t('dash.widgets')}
+          options={[
+            { id: 'app', label: t('nav.home') },
+            { id: 'widgets', label: t('dash.widgets') },
+          ]}
+        />
+        <Button variant="ghost" size="sm" icon={<Settings2 size={14} />} onClick={() => { changeView('widgets'); setEditing(true); }}>
+          {t('dash.customize')}
+        </Button>
+      </div>
       {justSaved ? (
         <div className="alert alert--success" style={{ marginBottom: 14 }} role="status">
           <Check size={14} /> {t('dash.layoutSaved')}
