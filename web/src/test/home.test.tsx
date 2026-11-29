@@ -49,10 +49,13 @@ describe('accueil de type application', () => {
     expect(document.querySelector('.home-hero')).toBeTruthy();
     expect(document.querySelector('.home-hero__label')?.textContent ?? '').toMatch(/Capitalisation totale/i);
 
-    // Quatre tuiles d'action, toutes cliquables.
-    const tiles = [...document.querySelectorAll<HTMLAnchorElement>('.home-tile')];
+    // Trois raccourcis + la tuile « Plus », toutes actionnables.
+    const tiles = [...document.querySelectorAll('.home-tile')];
     expect(tiles).toHaveLength(4);
-    for (const tile of tiles) expect(tile.getAttribute('href')).toBeTruthy();
+    expect(tiles.filter((el) => el.tagName === 'A')).toHaveLength(3);
+    const more = tiles.find((el) => el.tagName === 'BUTTON')!;
+    fireEvent.click(more);
+    expect(document.querySelectorAll('.home-more__item').length).toBeGreaterThan(4);
 
     // Actif vedette : le plus capitalisé, avec prix et favori.
     await waitFor(() => expect(document.querySelector('.home-feature')).toBeTruthy(), { timeout: 10_000 });

@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  type NewsItem,
   formatCompactNumber,
   formatCurrency,
   formatDateTime,
@@ -129,6 +130,7 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState(false);
   const [dragId, setDragId] = useState<WidgetId | null>(null);
   const [justSaved, setJustSaved] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const persist = useCallback((next: Layout) => {
     setLayout(next);
@@ -533,14 +535,17 @@ export default function DashboardPage() {
 
   const homeView = (
     <div className="stack" style={{ gap: 14 }}>
-      {/* ── Héros : capitalisation totale + courbe ─────────────────────────── */}
+      {/* ── Héros : capitalisation totale + courbe (carte unique, comme l'app) ── */}
       <section className="home-hero anim-fade-up" aria-label={t('dash.totalMarketCap')}>
+        <div className="home-hero__head">
+          <span className="home-hero__label">
+            {t('dash.totalMarketCap')}
+            <span className="home-hero__info" title={t('brand.pitch')} aria-hidden>i</span>
+          </span>
+          <ProvenanceTag provenance={glob.provenance} demo={glob.demo} compact />
+        </div>
         <div className="home-hero__grid">
           <div>
-            <div className="home-hero__label">
-              <span>{t('dash.totalMarketCap')}</span>
-              <ProvenanceTag provenance={glob.provenance} demo={glob.demo} compact />
-            </div>
             <div className="home-hero__value">
               {glob.loading && !g ? (
                 <Skeleton height={40} width="72%" />
@@ -578,17 +583,48 @@ export default function DashboardPage() {
       {/* ── Tuiles d'action ────────────────────────────────────────────────── */}
       <nav className="home-tiles anim-fade-up" aria-label={t('nav.explore')}>
         {[
-          { to: '/markets', label: t('nav.markets'), icon: <TrendingUp size={19} /> },
-          { to: '/coins', label: t('nav.coins'), icon: <Search size={19} /> },
-          { to: '/news', label: t('nav.news'), icon: <Newspaper size={19} /> },
-          { to: '/charts', label: t('nav.tools'), icon: <LayoutGrid size={19} /> },
+          { to: '/markets', label: t('nav.markets'), icon: <TrendingUp size={22} /> },
+          { to: '/coins', label: t('nav.coins'), icon: <Search size={22} /> },
+          { to: '/news', label: t('nav.news'), icon: <Newspaper size={22} /> },
         ].map((tile) => (
           <Link key={tile.to} to={tile.to} className="home-tile">
             <span className="home-tile__icon" aria-hidden>{tile.icon}</span>
             <span>{tile.label}</span>
           </Link>
         ))}
+        <button
+          type="button"
+          className="home-tile home-tile--more"
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen((v) => !v)}
+        >
+          <span className="home-tile__icon" aria-hidden><LayoutGrid size={22} /></span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            {t('nav.more')}
+            <ChevronDown size={13} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }} />
+          </span>
+        </button>
       </nav>
+      {moreOpen ? (
+        <div className="home-more anim-fade-up">
+          {[
+            { to: '/charts', label: t('nav.charts') },
+            { to: '/portfolio', label: t('nav.portfolio') },
+            { to: '/radar', label: t('nav.radar') },
+            { to: '/intelligence', label: t('nav.intelligence') },
+            { to: '/map', label: t('nav.map') },
+            { to: '/calendar', label: t('nav.calendar') },
+            { to: '/compare', label: t('nav.compare') },
+            { to: '/learn', label: t('nav.learn') },
+            { to: '/settings', label: t('nav.settings') },
+          ].map((item) => (
+            <Link key={item.to} to={item.to} className="home-more__item">
+              <ChevronRight size={14} />
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
 
       {/* ── Actif vedette ──────────────────────────────────────────────────── */}
       {featured ? (
@@ -600,11 +636,11 @@ export default function DashboardPage() {
             <div style={{ minWidth: 0 }}>
               <div className="home-feature__name">{featured.name}</div>
               <div className="home-feature__sym">{featured.symbol}</div>
-              <div className="home-feature__price" style={{ marginTop: 4 }}>
+              <div className="home-feature__price">
                 {featured.quote?.price != null ? formatCurrency(featured.quote.price, { locale: dateLocale }) : '—'}
               </div>
-              <div style={{ marginTop: 2 }}>
-                <ChangeText value={featured.quote?.change24h} digits={2} />
+              <div className="home-feature__change">
+                <ChangeText value={featured.quote?.change24h} digits={2} arrow />
               </div>
             </div>
             <div className="home-feature__spark">
@@ -661,9 +697,10 @@ export default function DashboardPage() {
           <EmptyState title={t('common.noResults')} description={t('error.offline')} icon={<Newspaper size={20} />} />
         ) : (
           <ul>
-            {(news.data ?? []).slice(0, 4).map((item) => (
+            {(news.data ?? []).slice(0, 4).map((item, index) => (
               <li key={item.id}>
                 <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="home-news-item">
+                  <NewsThumb item={item} index={index} />
                   <div style={{ minWidth: 0 }}>
                     <div className="home-news-item__title">{item.title}</div>
                     <div className="home-news-item__meta">
@@ -967,5 +1004,25 @@ function MoversPanel({
         </Link>
       </div>
     </section>
+  );
+}
+
+/**
+ * Vignette d'actualité. On n'affiche une image que si la source en fournit une
+ * réellement (`imageUrl`) ; sinon, une illustration de marque explicitement
+ * décorative, jamais présentée comme la photo de l'article.
+ */
+function NewsThumb({ item, index }: { item: NewsItem; index: number }) {
+  const [broken, setBroken] = useState(false);
+  const showReal = Boolean(item.imageUrl) && !broken;
+  return (
+    <img
+      className="home-news-item__thumb"
+      src={showReal ? (item.imageUrl as string) : index === 0 ? '/news-bitcoin.jpg' : '/hero-mountains.jpg'}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setBroken(true)}
+    />
   );
 }

@@ -190,7 +190,7 @@ export function Shell() {
               </span>
             </Link>
           ) : null}
-          <div className="searchbox" onClick={() => setSearchOpen(true)}>
+          <div className="searchbox hide-on-mobile" onClick={() => setSearchOpen(true)}>
             <Search size={15} />
             <input
               placeholder={t('common.search') + '…'}
@@ -205,6 +205,7 @@ export function Shell() {
             <IconButton
               label={prefs.theme === 'dark' ? t('settings.light') : t('settings.dark')}
               onClick={() => setPrefs({ theme: prefs.theme === 'dark' ? 'light' : 'dark' })}
+              className="hide-on-mobile"
             >
               {prefs.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </IconButton>
