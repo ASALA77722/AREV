@@ -18,7 +18,7 @@ import {
   User,
 } from 'lucide-react';
 import { formatRelative } from '@arev/shared';
-import { MOBILE_PRIMARY, NAV_GROUPS } from '../lib/nav';
+import { ALL_NAV_ITEMS, MOBILE_PRIMARY, NAV_GROUPS } from '../lib/nav';
 import { useAuth, usePrefs, useToast } from '../providers/app';
 import { useMediaQuery } from '../lib/hooks';
 import { SunMark } from '../brand/Logo';
@@ -198,6 +198,8 @@ export function Shell() {
             />
             <kbd>⌘K</kbd>
           </div>
+          <span className="topbar__crumb">{t(ALL_NAV_ITEMS.find((i) => i.to !== '/' && location.pathname.startsWith(i.to))?.labelKey ?? 'nav.home')}</span>
+          <span className="spacer" />
           <div className="topbar__actions">
             <IconButton
               label={prefs.theme === 'dark' ? t('settings.light') : t('settings.dark')}
@@ -275,40 +277,53 @@ export function Shell() {
       {isMobile && menuOpen ? (
         <>
           <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />
-          <div className="drawer" role="dialog" aria-modal="true" aria-label={t('nav.menu')} ref={drawerRef}>
-            <div className="drawer__handle" />
-            <div className="row" style={{ marginBottom: 12 }}>
-              <strong style={{ fontSize: 14 }}>{t('nav.menu')}</strong>
-              <span className="spacer" />
+          <div className="menu-sheet" role="dialog" aria-modal="true" aria-label={t('nav.menu')} ref={drawerRef}>
+            <div className="menu-sheet__head">
+              <div>
+                <span className="menu-sheet__eyebrow">AREV</span>
+                <strong className="menu-sheet__title">{t('nav.menu')}</strong>
+              </div>
               <IconButton label={t('common.close')} onClick={() => setMenuOpen(false)}>
-                <X size={17} />
+                <X size={18} />
               </IconButton>
             </div>
-            {groups.map((group) => (
-              <div className="drawer__section" key={group.id}>
-                <div className="drawer__title">{t(group.labelKey)}</div>
-                <div className="drawer__grid">
-                  {group.items.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) => `drawer__item ${isActive ? 'is-active' : ''}`}
-                    >
-                      <item.icon size={17} strokeWidth={1.8} />
-                      {t(item.labelKey)}
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="drawer__section">
-              <div className="drawer__title">{t('nav.account')}</div>
-              <div className="row row--wrap">
-                {user ? (
-                  <>
+
+            <button type="button" className="menu-sheet__search" onClick={() => { setMenuOpen(false); setSearchOpen(true); }}>
+              <Search size={16} aria-hidden />
+              <span>{t('common.search')}</span>
+            </button>
+
+            <div className="menu-sheet__body">
+              {groups.map((group) => (
+                <section className="menu-sheet__group" key={group.id}>
+                  <h2 className="menu-sheet__label">{t(group.labelKey)}</h2>
+                  <ul className="menu-sheet__list">
+                    {group.items.map((item) => (
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          end={item.end}
+                          className={({ isActive }) => `menu-sheet__item${isActive ? ' is-active' : ''}`}
+                        >
+                          <span className="menu-sheet__icon" aria-hidden>
+                            <item.icon size={17} strokeWidth={1.8} />
+                          </span>
+                          <span>{t(item.labelKey)}</span>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+
+            <div className="menu-sheet__foot">
+              {user ? (
+                <>
+                  <span className="menu-sheet__user">{user.displayName}</span>
+                  <div className="row" style={{ gap: 8 }}>
                     <Button size="sm" variant="secondary" onClick={() => navigate('/profile')}>
-                      {user.displayName}
+                      {t('nav.profile')}
                     </Button>
                     <Button
                       size="sm"
@@ -321,14 +336,16 @@ export function Shell() {
                     >
                       {t('common.signOut')}
                     </Button>
-                  </>
-                ) : (
-                  <Button size="sm" variant="primary" onClick={() => navigate('/auth')}>
-                    {t('common.signIn')}
-                  </Button>
-                )}
+                  </div>
+                </>
+              ) : (
+                <Button size="sm" variant="primary" onClick={() => navigate('/auth')}>
+                  {t('common.signIn')}
+                </Button>
+              )}
+              <span className="menu-sheet__badge">
                 <Badge tone="accent">{t('common.simulationMode')}</Badge>
-              </div>
+              </span>
             </div>
           </div>
         </>

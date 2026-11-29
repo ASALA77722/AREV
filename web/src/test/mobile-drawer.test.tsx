@@ -1,6 +1,7 @@
 /**
- * Tiroir de navigation mobile : ouverture, focus piégé, fermeture par Échap,
- * verrouillage du défilement. C'est le seul accès aux 28 routes sur téléphone.
+ * Panneau de menu mobile : ouverture, focus piégé, fermeture par Échap,
+ * verrouillage du défilement. C'est le seul accès aux routes secondaires
+ * depuis le téléphone (les cinq onglets restent la navigation principale).
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, waitFor, cleanup, fireEvent } from '@testing-library/react';
@@ -60,7 +61,7 @@ describe('navigation mobile', () => {
     fireEvent.click(menuButton!);
 
     const drawer = await waitFor(() => {
-      const el = document.querySelector('.drawer');
+      const el = document.querySelector('.menu-sheet');
       expect(el).toBeTruthy();
       return el as HTMLElement;
     });
@@ -70,7 +71,7 @@ describe('navigation mobile', () => {
     expect(drawer.contains(document.activeElement)).toBe(true);
 
     fireEvent.keyDown(document, { key: 'Escape' });
-    await waitFor(() => expect(document.querySelector('.drawer')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.menu-sheet')).toBeNull());
     expect(document.body.style.overflow).not.toBe('hidden');
   }, 30_000);
 
@@ -90,7 +91,7 @@ describe('navigation mobile', () => {
       return el as HTMLElement;
     });
     fireEvent.click([...tabbar.querySelectorAll('button')].find((b) => /menu/i.test(b.textContent ?? ''))!);
-    const drawer = await waitFor(() => document.querySelector('.drawer') as HTMLElement);
+    const drawer = await waitFor(() => document.querySelector('.menu-sheet') as HTMLElement);
     const links = [...drawer.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     for (const route of ['/charts', '/intelligence', '/portfolio', '/settings']) {
       expect(links, `${route} inaccessible sur mobile`).toContain(route);

@@ -41,8 +41,9 @@ import {
   type AssetWithQuote,
 } from '@arev/shared';
 import { useAuth, usePrefs, useWatchlist } from '../providers/app';
-import { useAlerts, useCandles, useCatalog, useEvents, useGlobal, useNews, usePortfolio, usePortfolios, useRadar, invalidate } from '../lib/hooks';
+import { useAlerts, useCandles, useCatalog, useEvents, useGlobal, useMediaQuery, useNews, usePortfolio, usePortfolios, useRadar, invalidate } from '../lib/hooks';
 import { AssetLogo, ChangeText, FavoriteButton, MarketCapCell, PriceCell, Sparkline, VolumeCell } from '../components/market';
+import { Metric, Panel, Section, SectionLink } from '../components/layout';
 import { Badge, Button, Card, CardHead, EmptyState, ErrorState, ProvenanceTag, Segmented, Skeleton } from '../components/ui';
 
 type WidgetId =
@@ -131,6 +132,7 @@ export default function DashboardPage() {
   const [dragId, setDragId] = useState<WidgetId | null>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const mobileChart = useMediaQuery('(max-width: 900px)');
 
   const persist = useCallback((next: Layout) => {
     setLayout(next);
@@ -533,22 +535,29 @@ export default function DashboardPage() {
     ),
   };
 
+  /**
+   * Accueil — centre de contrôle.
+   * Organisation demandée : synthèse du marché en haut, puis grand graphique
+   * au centre avec la vedette et les mouvements, puis portefeuille, radar,
+   * actualités et événements. Sections séparées par des filets plutôt que par
+   * des cartes empilées.
+   */
   const homeView = (
-    <div className="stack" style={{ gap: 14 }}>
-      {/* ── Héros : capitalisation totale + courbe (carte unique, comme l'app) ── */}
-      <section className="home-hero anim-fade-up" aria-label={t('dash.totalMarketCap')}>
-        <div className="home-hero__head">
-          <span className="home-hero__label">
+    <div className="pv-home">
+      {/* ── 1. Synthèse du marché ──────────────────────────────────────────── */}
+      <section className="pv-home__synthese" aria-label={t('dash.totalMarketCap')}>
+        <div className="pv-home__synthese-head">
+          <span className="pv-home__label">
             {t('dash.totalMarketCap')}
-            <span className="home-hero__info" title={t('brand.pitch')} aria-hidden>i</span>
+            <span className="pv-home__info" title={t('brand.pitch')} aria-hidden>i</span>
           </span>
           <ProvenanceTag provenance={glob.provenance} demo={glob.demo} compact />
         </div>
-        <div className="home-hero__grid">
-          <div>
-            <div className="home-hero__value">
+        <div className="pv-home__synthese-body">
+          <div className="pv-home__main">
+            <div className="pv-home__value">
               {glob.loading && !g ? (
-                <Skeleton height={40} width="72%" />
+                <Skeleton height={42} width="70%" />
               ) : g?.totalMarketCap != null ? (
                 formatCurrency(g.totalMarketCap, { locale: dateLocale, compact: true })
               ) : (
@@ -558,210 +567,268 @@ export default function DashboardPage() {
               )}
             </div>
             {g?.marketCapChange24h != null ? (
-              <span className={`home-hero__delta${g.marketCapChange24h < 0 ? ' is-down' : ''}`}>
-                {g.marketCapChange24h >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+              <span className={`pv-home__delta${g.marketCapChange24h < 0 ? ' is-down' : ''}`}>
+                {g.marketCapChange24h >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
                 {formatPercent(g.marketCapChange24h, dateLocale)}
-                <span style={{ opacity: 0.75, fontWeight: 500 }}>(24h)</span>
+                <span className="pv-home__delta-note">24h</span>
               </span>
             ) : null}
-            <div className="home-hero__figures">
-              <div className="home-hero__figure">
-                <span className="home-hero__figure-label">{t('dash.volume24h')}</span>
-                <span className="home-hero__figure-value">
-                  {g?.totalVolume24h != null ? formatCurrency(g.totalVolume24h, { locale: dateLocale, compact: true }) : '—'}
-                </span>
-              </div>
-              <div className="home-hero__figure">
-                <span className="home-hero__figure-label">{t('dash.btcDominance')}</span>
-                <span className="home-hero__figure-value">
-                  {g?.btcDominance != null ? `${g.btcDominance.toFixed(1)}%` : '—'}
-                </span>
-              </div>
+            <div className="pv-home__figure-row">
+              <Metric
+                size="sm"
+                label={t('dash.volume24h')}
+                value={g?.totalVolume24h != null ? formatCurrency(g.totalVolume24h, { locale: dateLocale, compact: true }) : '—'}
+              />
+              <Metric
+                size="sm"
+                label={t('dash.btcDominance')}
+                value={g?.btcDominance != null ? `${g.btcDominance.toFixed(1)}%` : '—'}
+              />
+              <Metric
+                size="sm"
+                label={t('dash.assetsTracked')}
+                value={g?.assetsTracked != null ? formatCompactNumber(g.assetsTracked, dateLocale) : '—'}
+              />
             </div>
           </div>
-          <div className="home-hero__spark">
+          <div className="pv-home__chart">
             {globalSeries ? (
-              <Sparkline candles={globalSeries} width={520} height={130} strokeWidth={2} positive={(g?.marketCapChange24h ?? 0) >= 0} />
+              <Sparkline candles={globalSeries} width={640} height={168} strokeWidth={2} positive={(g?.marketCapChange24h ?? 0) >= 0} />
             ) : (
-              <Skeleton height={104} />
+              <Skeleton height={150} />
             )}
           </div>
         </div>
       </section>
 
-      {/* ── Tuiles d'action ────────────────────────────────────────────────── */}
-      <nav className="home-tiles anim-fade-up" aria-label={t('nav.explore')}>
+      {/* ── 2. Accès rapides ──────────────────────────────────────────────── */}
+      <nav className="pv-home__actions" aria-label={t('nav.explore')}>
         {[
-          { to: '/markets', label: t('nav.markets'), icon: <TrendingUp size={22} /> },
-          { to: '/coins', label: t('nav.coins'), icon: <Search size={22} /> },
-          { to: '/news', label: t('nav.news'), icon: <Newspaper size={22} /> },
-        ].map((tile) => (
-          <Link key={tile.to} to={tile.to} className="home-tile">
-            <span className="home-tile__icon" aria-hidden>{tile.icon}</span>
-            <span>{tile.label}</span>
+          { to: '/markets', label: t('nav.markets'), icon: <TrendingUp size={18} /> },
+          { to: '/coins', label: t('nav.coins'), icon: <Search size={18} /> },
+          { to: '/news', label: t('nav.news'), icon: <Newspaper size={18} /> },
+          { to: '/radar', label: t('nav.radar'), icon: <Bell size={18} /> },
+        ].map((a) => (
+          <Link key={a.to} to={a.to} className="pv-home__action">
+            <span aria-hidden>{a.icon}</span>
+            <span>{a.label}</span>
           </Link>
         ))}
-        <button
-          type="button"
-          className="home-tile home-tile--more"
-          aria-expanded={moreOpen}
-          onClick={() => setMoreOpen((v) => !v)}
-        >
-          <span className="home-tile__icon" aria-hidden><LayoutGrid size={22} /></span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            {t('nav.more')}
-            <ChevronDown size={13} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }} />
-          </span>
-        </button>
       </nav>
-      {moreOpen ? (
-        <div className="home-more anim-fade-up">
-          {[
-            { to: '/charts', label: t('nav.charts') },
-            { to: '/portfolio', label: t('nav.portfolio') },
-            { to: '/radar', label: t('nav.radar') },
-            { to: '/intelligence', label: t('nav.intelligence') },
-            { to: '/map', label: t('nav.map') },
-            { to: '/calendar', label: t('nav.calendar') },
-            { to: '/compare', label: t('nav.compare') },
-            { to: '/learn', label: t('nav.learn') },
-            { to: '/settings', label: t('nav.settings') },
-          ].map((item) => (
-            <Link key={item.to} to={item.to} className="home-more__item">
-              <ChevronRight size={14} />
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      ) : null}
 
-      {/* ── Actif vedette ──────────────────────────────────────────────────── */}
-      {featured ? (
-        <section className="home-feature anim-fade-up" aria-label={featured.name}>
-          <Link to={`/coins/${encodeURIComponent(featured.id)}`} className="home-feature__body">
-            <span className="home-feature__logo">
-              <AssetLogo asset={featured} size="lg" />
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <div className="home-feature__name">{featured.name}</div>
-              <div className="home-feature__sym">{featured.symbol}</div>
-              <div className="home-feature__price">
-                {featured.quote?.price != null ? formatCurrency(featured.quote.price, { locale: dateLocale }) : '—'}
-              </div>
-              <div className="home-feature__change">
-                <ChangeText value={featured.quote?.change24h} digits={2} arrow />
-              </div>
-            </div>
-            <div className="home-feature__spark">
-              <Sparkline
-                candles={featuredCandles.data?.candles}
-                width={260}
-                height={62}
-                strokeWidth={1.8}
-                positive={(featured.quote?.change24h ?? 0) >= 0}
-              />
-            </div>
-          </Link>
-          <span className="home-feature__star">
-            <FavoriteButton assetId={featured.id} symbol={featured.symbol} />
-          </span>
-        </section>
-      ) : catalog.loading ? (
-        <Skeleton height={96} />
-      ) : null}
+      {/* ── 3. Centre : grands graphiques + mouvements ─────────────────────── */}
+      <div className="pv-grid pv-grid--sidebar">
+        <div className="pv-home__col">
+          <Section
+            title={t('dash.marketChart')}
+            subtitle={t('dash.marketChartSub')}
+            divider={false}
+            action={<SectionLink to="/charts">{t('charts.fullscreen')}</SectionLink>}
+          >
+            <Panel flush>
+              {globalSeries ? (
+                <Sparkline
+                  candles={globalSeries}
+                  width={900}
+                  height={mobileChart ? 200 : 300}
+                  strokeWidth={2.1}
+                  positive={(g?.marketCapChange24h ?? 0) >= 0}
+                />
+              ) : (
+                <Skeleton height={220} />
+              )}
+            </Panel>
+          </Section>
 
-      {/* ── Portefeuille virtuel (aperçu) ─────────────────────────────────── */}
-      {user ? (
-        <section className="home-block anim-fade-up" aria-label={t('dash.portfolio')}>
-          <div className="home-block__head">
-            <h2>{t('dash.portfolio')}</h2>
-            <Link to="/portfolio" className="home-block__link">
-              {t('common.viewMore')} <ChevronRight size={13} />
-            </Link>
-          </div>
-          {portfolio.data ? (
-            <Link to="/portfolio" className="home-wallet">
+          <Section title={t('markets.movements')} subtitle={t('markets.movementsNote')} action={<SectionLink to="/markets">{t('common.viewAll')}</SectionLink>}>
+            <div className="pv-home__movers">
               <div>
-                <span className="home-wallet__label">{t('portfolio.totalValue')}</span>
-                <span className="home-wallet__value">
-                  {formatCurrency(portfolio.data.totalValue, { locale: dateLocale })}
+                <div className="pv-home__movers-title pv-up">
+                  <ArrowUpRight size={13} /> {t('dash.topGainers')}
+                </div>
+                <div className="pv-list">
+                  {gainers.slice(0, 5).map((a) => (
+                    <Link key={a.id} to={`/coins/${encodeURIComponent(a.id)}`} className="pv-list__row">
+                      <AssetLogo asset={a} size="sm" />
+                      <span className="pv-list__id">
+                        <span className="pv-list__name">{a.name}</span>
+                        <span className="pv-list__sub">{a.symbol}</span>
+                      </span>
+                      <span className="pv-list__change">{formatPercent(a.quote?.change24h, dateLocale)}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="pv-home__movers-title pv-down">
+                  <ArrowDownRight size={13} /> {t('dash.topLosers')}
+                </div>
+                <div className="pv-list">
+                  {losers.slice(0, 5).map((a) => (
+                    <Link key={a.id} to={`/coins/${encodeURIComponent(a.id)}`} className="pv-list__row">
+                      <AssetLogo asset={a} size="sm" />
+                      <span className="pv-list__id">
+                        <span className="pv-list__name">{a.name}</span>
+                        <span className="pv-list__sub">{a.symbol}</span>
+                      </span>
+                      <span className="pv-list__change is-down">{formatPercent(a.quote?.change24h, dateLocale)}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Section>
+        </div>
+
+        <aside className="pv-home__col">
+          {/* Favoris */}
+          <Section
+            title={t('markets.favorites')}
+            action={<SectionLink to="/markets?preset=favorites">{t('common.viewAll')}</SectionLink>}
+            divider={false}
+          >
+            {watchAssets.length === 0 ? (
+              <p className="pv-home__empty">
+                {user ? t('markets.addFavorite') : t('marketing.watchlistSignIn')}{' '}
+                {!user ? <Link to="/auth" className="pv-link">{t('common.signIn')}</Link> : null}
+              </p>
+            ) : (
+              <div className="pv-list">
+                {watchAssets.map((a) => (
+                  <Link key={a.id} to={`/coins/${encodeURIComponent(a.id)}`} className="pv-list__row">
+                    <AssetLogo asset={a} size="sm" />
+                    <span className="pv-list__id">
+                      <span className="pv-list__name">{a.name}</span>
+                      <span className="pv-list__sub">{a.symbol}</span>
+                    </span>
+                    <span className="pv-list__value">
+                      {a.quote?.price != null ? formatCurrency(a.quote.price, { locale: dateLocale }) : '—'}
+                    </span>
+                    <span className={`pv-list__change${(a.quote?.change24h ?? 0) < 0 ? ' is-down' : ''}`}>
+                      {a.quote?.change24h == null ? '—' : formatPercent(a.quote.change24h, dateLocale)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Section>
+
+          {/* Portefeuille virtuel */}
+          <Section title={t('dash.portfolio')} action={<SectionLink to="/portfolio">{t('common.viewMore')}</SectionLink>}>
+            {!user ? (
+              <p className="pv-home__empty">
+                {t('marketing.portfolioSignIn')}{' '}
+                <Link to="/auth" className="pv-link">{t('common.signIn')}</Link>
+              </p>
+            ) : portfolio.data ? (
+              <div className="pv-home__wallet">
+                <Metric
+                  size="lg"
+                  label={t('portfolio.totalValue')}
+                  value={formatCurrency(portfolio.data.totalValue, { locale: dateLocale })}
+                  delta={<ChangeText value={portfolio.data.pnlPct} digits={2} />}
+                  hint={t('common.simulationMode')}
+                />
+                <div className="pv-list">
+                  {portfolio.data.positions.slice(0, 4).map((pos) => (
+                    <div key={pos.assetId} className="pv-list__row">
+                      <span className="pv-list__id">
+                        <span className="pv-list__name">{pos.symbol}</span>
+                        <span className="pv-list__sub">{pos.quantity.toPrecision(4)}</span>
+                      </span>
+                      <span className="pv-list__value">
+                        {pos.value != null ? formatCurrency(pos.value, { locale: dateLocale }) : '—'}
+                      </span>
+                      <span className={`pv-list__change${(pos.pnlPct ?? 0) < 0 ? ' is-down' : ''}`}>
+                        {formatPercent(pos.pnlPct, dateLocale, 1)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <Skeleton height={90} />
+            )}
+          </Section>
+
+          {/* Radar */}
+          <Section title={t('nav.radar')} action={<SectionLink to="/radar">{t('common.viewMore')}</SectionLink>}>
+            {(radar.data ?? []).length === 0 ? (
+              <p className="pv-home__empty">{t('radar.noAnomaly')}</p>
+            ) : (
+              <div className="pv-list">
+                {(radar.data ?? []).slice(0, 4).map((sig) => (
+                  <Link key={sig.id} to="/radar" className="pv-list__row">
+                    <span className="pv-home__signal-dot" aria-hidden />
+                    <span className="pv-list__id">
+                      <span className="pv-list__name">{sig.assetSymbol}</span>
+                      <span className="pv-list__sub">{sig.window}</span>
+                    </span>
+                    <span className="pv-list__sub">{sig.provenance.source}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Section>
+        </aside>
+      </div>
+
+      {/* ── 4. Actualités ─────────────────────────────────────────────────── */}
+      <Section
+        title={t('dash.news')}
+        action={<SectionLink to="/news">{t('common.viewAll')}</SectionLink>}
+      >
+        {(news.data ?? []).length === 0 ? (
+          <p className="pv-home__empty">{news.loading ? t('common.loading') : t('common.noResults')}</p>
+        ) : (
+          <div className="pv-home__news">
+            {(news.data ?? []).slice(0, 4).map((item, index) => (
+              <a
+                key={item.id}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className={`pv-home__news-item${index === 0 ? ' is-lead' : ''}`}
+              >
+                <span className="pv-home__news-source">
+                  {item.source} · {formatRelative(item.publishedAt, dateLocale)}
+                </span>
+                <span className="pv-home__news-title">{item.title}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      {/* ── 5. Événements économiques ─────────────────────────────────────── */}
+      <Section
+        title={t('dash.calendar')}
+        action={<SectionLink to="/calendar">{t('common.viewAll')}</SectionLink>}
+      >
+        {upcoming.length === 0 ? (
+          <p className="pv-home__empty">{t('common.noResults')}</p>
+        ) : (
+          <div className="pv-list">
+            {upcoming.map((e) => (
+              <div key={e.id} className="pv-list__row">
+                <span
+                  className="pv-home__event-dot"
+                  data-importance={e.importance}
+                  aria-hidden
+                />
+                <span className="pv-list__id">
+                  <span className="pv-list__name">{e.title}</span>
+                  <span className="pv-list__sub">
+                    {e.countryCode} · {formatDateTime(e.scheduledAt, dateLocale)}
+                  </span>
                 </span>
               </div>
-              <span className={`home-wallet__pnl${portfolio.data.pnl >= 0 ? '' : ' is-down'}`}>
-                {formatPercent(portfolio.data.pnlPct, dateLocale)}
-              </span>
-              <Badge tone="demo">{t('common.simulationMode')}</Badge>
-            </Link>
-          ) : (
-            <Skeleton height={64} />
-          )}
-        </section>
-      ) : null}
-
-      {/* ── Palmarès : hausses / baisses ───────────────────────────────────── */}
-      <div className="home-block__head anim-fade-up">
-        <h2>{t('nav.markets')}</h2>
-        <Link to="/markets" className="home-block__link">
-          {t('common.viewAll')} <ChevronRight size={13} />
-        </Link>
-      </div>
-      <div className="home-cols anim-fade-up">
-        <MoversPanel
-          title={t('dash.topGainers')}
-          direction="up"
-          items={gainers.slice(0, 3).map((a) => ({ id: a.id, name: a.name, symbol: a.symbol, logo: <AssetLogo asset={a} size="sm" />, change: a.quote?.change24h, price: a.quote?.price }))}
-          href="/markets"
-          loading={catalog.loading}
-        />
-        <MoversPanel
-          title={t('dash.topLosers')}
-          direction="down"
-          items={losers.slice(0, 3).map((a) => ({ id: a.id, name: a.name, symbol: a.symbol, logo: <AssetLogo asset={a} size="sm" />, change: a.quote?.change24h, price: a.quote?.price }))}
-          href="/markets"
-          loading={catalog.loading}
-        />
-      </div>
-
-      {/* ── Actualités ─────────────────────────────────────────────────────── */}
-      <div className="home-block__head anim-fade-up">
-        <h2>{t('dash.news')}</h2>
-        <Link to="/news" className="home-block__link">
-          {t('common.viewAll')} <ChevronRight size={13} />
-        </Link>
-      </div>
-      <section className="home-panel anim-fade-up" aria-label={t('dash.news')}>
-        {news.loading ? (
-          <div style={{ padding: '4px 14px 10px' }}>
-            <Skeleton height={56} />
-          </div>
-        ) : (news.data ?? []).length === 0 ? (
-          <EmptyState title={t('common.noResults')} description={t('error.offline')} icon={<Newspaper size={20} />} />
-        ) : (
-          <ul>
-            {(news.data ?? []).slice(0, 4).map((item, index) => (
-              <li key={item.id}>
-                <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="home-news-item">
-                  <NewsThumb item={item} index={index} />
-                  <div style={{ minWidth: 0 }}>
-                    <div className="home-news-item__title">{item.title}</div>
-                    <div className="home-news-item__meta">
-                      <Circle size={6} fill="currentColor" style={{ color: 'var(--accent)' }} />
-                      <span>{item.source}</span>
-                      <span>·</span>
-                      <span>{formatRelative(item.publishedAt, dateLocale)}</span>
-                      {news.demo ? <Badge tone="demo">DEMO</Badge> : null}
-                    </div>
-                  </div>
-                </a>
-              </li>
             ))}
-          </ul>
+          </div>
         )}
-      </section>
+      </Section>
 
-      <p className="faint" style={{ fontSize: 11, lineHeight: 1.5 }}>
-        {t('disclaimer.short')}
-      </p>
+      <p className="pv-home__disclaimer">{t('disclaimer.short')}</p>
     </div>
   );
 

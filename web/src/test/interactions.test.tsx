@@ -85,8 +85,9 @@ describe('tableau de bord personnalisable', () => {
 
 describe('palette de commandes', () => {
   it('s’ouvre avec Ctrl+K et filtre les actifs puis navigue', async () => {
-    mount('/markets');
-    await waitFor(() => expect(text()).toMatch(/Bitcoin/i), { timeout: 10_000 });
+    // Route neutre : /markets a son propre champ de recherche qui capte le focus.
+    mount('/portfolio');
+    await waitFor(() => expect(text()).toMatch(/Portefeuille|Portfolio/i), { timeout: 10_000 });
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement;

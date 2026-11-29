@@ -40,29 +40,26 @@ beforeEach(() => {
 });
 
 describe('accueil de type application', () => {
-  it('affiche le héros de marché, les tuiles et l’actif vedette', async () => {
+  it('présente la synthèse du marché puis les sections de contrôle', async () => {
     mount('/');
     await waitFor(() => expect(text()).toMatch(/Capitalisation totale/i), { timeout: 10_000 });
 
-    // Héros : capitalisation totale, avec une valeur ou une indisponibilité
-    // explicite — jamais un zéro inventé.
-    expect(document.querySelector('.home-hero')).toBeTruthy();
-    expect(document.querySelector('.home-hero__label')?.textContent ?? '').toMatch(/Capitalisation totale/i);
+    // 1. Synthèse : gros chiffre, variation, volume et dominance.
+    const synthese = document.querySelector('.pv-home__synthese');
+    expect(synthese).toBeTruthy();
+    expect(synthese!.textContent).toMatch(/Capitalisation totale/i);
+    expect(synthese!.textContent).toMatch(/Volume|Dominance/i);
 
-    // Trois raccourcis + la tuile « Plus », toutes actionnables.
-    const tiles = [...document.querySelectorAll('.home-tile')];
-    expect(tiles).toHaveLength(4);
-    expect(tiles.filter((el) => el.tagName === 'A')).toHaveLength(3);
-    const more = tiles.find((el) => el.tagName === 'BUTTON')!;
-    fireEvent.click(more);
-    expect(document.querySelectorAll('.home-more__item').length).toBeGreaterThan(4);
+    // 2. Accès rapides : quatre raccourcis.
+    expect(document.querySelectorAll('.pv-home__action')).toHaveLength(4);
 
-    // Actif vedette : le plus capitalisé, avec prix et favori.
-    await waitFor(() => expect(document.querySelector('.home-feature')).toBeTruthy(), { timeout: 10_000 });
-    expect(text()).toMatch(/Bitcoin/);
+    // 3. Graphique du marché + mouvements.
+    expect(document.querySelector('.pv-home__chart')).toBeTruthy();
+    expect(text()).toMatch(/Mouvements du jour|Today’s movers/i);
 
-    // Palmarès hausses / baisses.
-    expect(document.querySelectorAll('.home-panel').length).toBeGreaterThanOrEqual(2);
+    // 4. Sections suivantes : portefeuille ou connexion, radar, actualités, calendrier.
+    const titles = [...document.querySelectorAll('.pv-section__title')].map((el) => el.textContent ?? '');
+    expect(titles.length).toBeGreaterThanOrEqual(4);
   }, 30_000);
 
   it('bascule vers le tableau de bord personnalisable et mémorise le choix', async () => {

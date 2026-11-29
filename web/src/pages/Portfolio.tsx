@@ -20,7 +20,9 @@ import {
 } from 'lucide-react';
 import { formatCurrency, formatDateTime, formatNumber, formatPercent } from '@arev/shared';
 import { useApiError, useAuth, usePrefs, useToast } from '../providers/app';
-import { invalidate, useCatalog, usePortfolio, usePortfolios } from '../lib/hooks';
+import { invalidate, useCandles, useCatalog, usePortfolio, usePortfolios } from '../lib/hooks';
+import { Chart } from '../components/Chart';
+import type { Timeframe } from '@arev/shared';
 import { api, downloadFile, type Envelope } from '../lib/api';
 import { AssetLogo, ChangeText } from '../components/market';
 import { AssetPicker } from './Charts';
@@ -39,7 +41,18 @@ import {
   Select,
   Skeleton,
 } from '../components/ui';
+import { DataTable, Metric, Periods, Section, Td, Th } from '../components/layout';
 import type { PortfolioSummary } from '@arev/shared';
+
+/** Périodes du graphique de référence (mêmes libellés que le reste du site). */
+type PfPeriod = '24H' | '1W' | '1M' | '3M' | '1Y';
+const PF_PERIODS: { id: PfPeriod; label: string }[] = [
+  { id: '24H', label: '24H' },
+  { id: '1W', label: '1S' },
+  { id: '1M', label: '1M' },
+  { id: '3M', label: '3M' },
+  { id: '1Y', label: '1A' },
+];
 
 export default function PortfolioPage() {
   const { t, dateLocale } = usePrefs();
@@ -51,6 +64,18 @@ export default function PortfolioPage() {
   const active = portfolios.data?.find((p) => p.id === activeId) ?? portfolios.data?.[0];
   const summary = usePortfolio(active?.id, Boolean(active));
   const catalog = useCatalog({ pageSize: 250, sort: 'cap' }, 120_000);
+  /* Évolution de la référence marché : le portefeuille n'a pas d'historique de
+     valeur quotidien côté serveur, on n'en fabrique donc pas. On affiche la
+     courbe réelle de l'actif de référence sur la période choisie. */
+  const [pfPeriod, setPfPeriod] = useState<PfPeriod>('1M');
+  const benchTimeframe: Record<PfPeriod, Timeframe> = {
+    '24H': '24H',
+    '1W': '7D',
+    '1M': '30D',
+    '3M': '90D',
+    '1Y': '1Y',
+  };
+  const benchCandles = useCandles('bitcoin', benchTimeframe[pfPeriod]);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [tradeOpen, setTradeOpen] = useState<'buy' | 'sell' | null>(null);
@@ -72,53 +97,14 @@ export default function PortfolioPage() {
   if (!user && !loading) {
     return (
       <div>
-        <div className="page-head">
-          <div>
-            <h1>{t('portfolio.title')}</h1>
-            <p className="page-head__sub">{t('portfolio.subtitle')}</p>
-          </div>
-        </div>
-        {/* Écran de connexion utile : on explique l'intérêt du portefeuille et
-            on rappelle qu'il s'agit d'une simulation, sans inventer de chiffres. */}
-        <div className="pf-guest">
-          <div className="pf-guest__hero">
-            <span className="pf-guest__icon" aria-hidden>
-              <Wallet size={26} />
-            </span>
-            <h2 className="pf-guest__title">{t('portfolio.emptyTitle')}</h2>
-            <p className="pf-guest__text">{t('portfolio.accountNote')}</p>
-            <div className="pf-guest__actions">
-              <Link to="/auth" className="btn btn--primary">{t('common.signIn')}</Link>
-              <Link to="/auth?mode=signup" className="btn btn--secondary">{t('common.signUp')}</Link>
-            </div>
-            <p className="pf-guest__note">{t('common.simulationMode')}</p>
-          </div>
-          <ul className="pf-guest__list">
-            {[t('portfolio.guestPoint1'), t('portfolio.guestPoint2'), t('portfolio.guestPoint3')].map((point) => (
-              <li key={point}>
-                <Check size={15} />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
-
-  const s = summary.data;
-
-  return (
-    <div>
-      <div className="page-head">
+      <div className="pv-page-head">
         <div>
-          <span className="eyebrow">{t('nav.tools')}</span>
-          <h1 style={{ marginTop: 6 }}>
+          <h1 className="pv-page-head__title">
             {t('portfolio.title')} <Badge tone="demo">{t('common.simulationMode')}</Badge>
           </h1>
-          <p className="page-head__sub">{t('portfolio.subtitle')}</p>
+          <p className="pv-page-head__sub">{t('portfolio.subtitle')}</p>
         </div>
-        <div className="page-head__actions">
+        <div className="pv-page-head__actions">
           <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={() => setCreateOpen(true)}>
             {t('portfolio.newPortfolio')}
           </Button>
@@ -155,9 +141,81 @@ export default function PortfolioPage() {
         </div>
       </div>
 
-      <Alert tone="warn" title={t('common.simulationMode')}>
-        {t('portfolio.subtitle')} {t('disclaimer.short')}
-      </Alert>
+        {/* Écran de connexion utile : on explique l'intérêt du portefeuille et
+            on rappelle qu'il s'agit d'une simulation, sans inventer de chiffres. */}
+        <div className="pf-guest">
+          <div className="pf-guest__hero">
+            <span className="pf-guest__icon" aria-hidden>
+              <Wallet size={26} />
+            </span>
+            <h2 className="pf-guest__title">{t('portfolio.emptyTitle')}</h2>
+            <p className="pf-guest__text">{t('portfolio.accountNote')}</p>
+            <div className="pf-guest__actions">
+              <Link to="/auth" className="btn btn--primary">{t('common.signIn')}</Link>
+              <Link to="/auth?mode=signup" className="btn btn--secondary">{t('common.signUp')}</Link>
+            </div>
+            <p className="pf-guest__note">{t('common.simulationMode')}</p>
+          </div>
+          <ul className="pf-guest__list">
+            {[t('portfolio.guestPoint1'), t('portfolio.guestPoint2'), t('portfolio.guestPoint3')].map((point) => (
+              <li key={point}>
+                <Check size={15} />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+
+  const s = summary.data;
+
+  return (
+    <div>
+      <div className="pv-page-head">
+        <div>
+          <h1 className="pv-page-head__title">
+            {t('portfolio.title')} <Badge tone="demo">{t('common.simulationMode')}</Badge>
+          </h1>
+          <p className="pv-page-head__sub">{t('portfolio.subtitle')}</p>
+        </div>
+        <div className="pv-page-head__actions">
+          <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={() => setCreateOpen(true)}>
+            {t('portfolio.newPortfolio')}
+          </Button>
+          {active ? (
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<Download size={14} />}
+                onClick={async () => {
+                  try {
+                    await downloadFile(`/api/portfolio/${active.id}/export.csv`, `arev-${active.id}.csv`);
+                  } catch (err) {
+                    onError(err);
+                  }
+                }}
+              >
+                CSV
+              </Button>
+              <Button size="sm" variant="ghost" icon={<RotateCcw size={14} />} onClick={async () => {
+                if (!confirm(t('portfolio.reset') + '?')) return;
+                try {
+                  await api.post(`/api/portfolio/${active.id}/reset`);
+                  push({ kind: 'success', title: t('portfolio.reset') });
+                  refresh();
+                } catch (err) {
+                  onError(err);
+                }
+              }}>
+                {t('portfolio.reset')}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </div>
 
       {portfolios.data && portfolios.data.length > 1 ? (
         <div className="row row--wrap" style={{ gap: 6, margin: '14px 0' }}>
@@ -200,73 +258,83 @@ export default function PortfolioPage() {
         />
       ) : s ? (
         <>
-          <div className="grid grid--kpi" style={{ marginBottom: 16 }}>
-            <Card className="kpi">
-              <span className="kpi__label">{t('portfolio.totalValue')}</span>
-              <span className="kpi__value">{formatCurrency(s.totalValue, { locale: dateLocale })}</span>
-              <span className={s.pnl >= 0 ? 'up mono' : 'down mono'} style={{ fontSize: 12 }}>
-                {formatPercent(s.pnlPct, dateLocale)} · {formatCurrency(s.pnl, { locale: dateLocale })}
-              </span>
-            </Card>
-            <Card className="kpi">
-              <span className="kpi__label">{t('portfolio.cash')}</span>
-              <span className="kpi__value">{formatCurrency(s.cash, { locale: dateLocale })}</span>
-              <span className="faint" style={{ fontSize: 11 }}>{t('portfolio.fee')}: {s.portfolio.feeBps}</span>
-            </Card>
-            <Card className="kpi">
-              <span className="kpi__label">{t('portfolio.invested')}</span>
-              <span className="kpi__value">{formatCurrency(s.invested, { locale: dateLocale })}</span>
-              <span className="faint" style={{ fontSize: 11 }}>
-                {s.positions.length} {t('portfolio.positions').toLowerCase()}
-              </span>
-            </Card>
-            <Card className="kpi">
-              <span className="kpi__label">{t('portfolio.feesPaid')}</span>
-              <span className="kpi__value">{formatCurrency(s.feesPaid, { locale: dateLocale })}</span>
-            </Card>
-            <Card className="kpi">
-              <span className="kpi__label">
-                {t('portfolio.benchmark')} · {s.benchmark?.symbol ?? 'BTC'}
-              </span>
-              <span className="kpi__value">
-                {s.benchmark?.returnPct != null ? formatPercent(s.benchmark.returnPct, dateLocale) : '—'}
-              </span>
-              <span className="faint" style={{ fontSize: 11 }}>
-                {s.benchmark ? `${s.benchmark.samples} candles` : t('common.unavailable')} ·{' '}
-                {s.benchmark?.provenance.status ?? '—'}
-              </span>
-            </Card>
-          </div>
-
-          <div className="grid grid--2">
-            <Card>
-              <CardHead
-                title={t('portfolio.positions')}
-                icon={<Coins size={15} />}
-                action={
-                  <div className="row" style={{ gap: 6 }}>
-                    <Button size="sm" variant="primary" onClick={() => { setTradeOpen('buy'); setPickerOpen(true); }}>
-                      {t('portfolio.buy')}
-                    </Button>
-                    <Button size="sm" variant="secondary" onClick={() => { setTradeOpen('sell'); setPickerOpen(true); }}>
-                      {t('portfolio.sell')}
-                    </Button>
-                  </div>
-                }
+          <Section
+            title={t('portfolio.totalValue')}
+            subtitle={`${s.portfolio.name} · ${t('common.simulationMode')}`}
+            divider={false}
+            action={<ProvenanceTag provenance={s.provenance} demo={s.provenance?.synthetic} compact />}
+          >
+            <div className="pf-summary">
+              <Metric
+                size="lg"
+                label={t('portfolio.totalValue')}
+                value={formatCurrency(s.totalValue, { locale: dateLocale })}
+                delta={<ChangeText value={s.pnlPct} digits={2} />}
+                hint={`${formatCurrency(s.pnl, { locale: dateLocale })} · ${t('portfolio.pnl')}`}
               />
+              <div className="pf-summary__grid">
+                <Metric label={t('portfolio.cash')} value={formatCurrency(s.cash, { locale: dateLocale })} hint={`${t('portfolio.fee')} ${s.portfolio.feeBps} bps`} />
+                <Metric label={t('portfolio.invested')} value={formatCurrency(s.invested, { locale: dateLocale })} hint={`${s.positions.length} ${t('portfolio.positions').toLowerCase()}`} />
+                <Metric label={t('portfolio.feesPaid')} value={formatCurrency(s.feesPaid, { locale: dateLocale })} />
+                <Metric
+                  label={`${t('portfolio.benchmark')} · ${s.benchmark?.symbol ?? 'BTC'}`}
+                  value={s.benchmark?.returnPct != null ? formatPercent(s.benchmark.returnPct, dateLocale) : '\u2014'}
+                  hint={s.benchmark?.provenance.status ?? t('common.unavailable')}
+                />
+              </div>
+            </div>
+          </Section>
+
+          <Section
+            title={t('portfolio.chartTitle')}
+            subtitle={t('portfolio.chartSub')}
+            action={
+              <Periods<PfPeriod>
+                ariaLabel={t('portfolio.chartTitle')}
+                value={pfPeriod}
+                onChange={setPfPeriod}
+                items={PF_PERIODS}
+              />
+            }
+          >
+            {benchCandles.data?.candles?.length ? (
+              <div className="pf-chart">
+                <Chart candles={benchCandles.data.candles} kind="line" height={260} showLegend={false} />
+              </div>
+            ) : (
+              <p className="pv-home__empty">
+                {benchCandles.error ? benchCandles.error.message : t('common.loading')}
+              </p>
+            )}
+          </Section>
+
+          <div className="pv-grid pv-grid--sidebar">
+            <Section
+              title={t('portfolio.positions')}
+              action={
+                <span className="pf-actions">
+                  <Button size="sm" variant="primary" onClick={() => { setTradeOpen('buy'); setPickerOpen(true); }}>
+                    {t('portfolio.buy')}
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => { setTradeOpen('sell'); setPickerOpen(true); }}>
+                    {t('portfolio.sell')}
+                  </Button>
+                </span>
+              }
+            >
               {s.positions.length === 0 ? (
                 <EmptyState icon={<Coins size={20} />} title={t('portfolio.noPositions')} description={t('portfolio.addPositionHint')} />
               ) : (
-                <div className="table-wrap" style={{ border: 'none' }}>
-                  <table className="table" style={{ minWidth: 520 }}>
+                <>
+                  <DataTable className="hide-sm">
                     <thead>
                       <tr>
-                        <th>{t('common.asset')}</th>
-                        <th>{t('portfolio.quantity')}</th>
-                        <th>{t('common.avgCost')}</th>
-                        <th>{t('common.price')}</th>
-                        <th>{t('common.value')}</th>
-                        <th>P/L</th>
+                        <Th align="start">{t('common.asset')}</Th>
+                        <Th>{t('portfolio.quantity')}</Th>
+                        <Th>{t('common.avgCost')}</Th>
+                        <Th>{t('common.price')}</Th>
+                        <Th>{t('common.value')}</Th>
+                        <Th>P/L</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -274,113 +342,173 @@ export default function PortfolioPage() {
                         const meta = catalog.data?.items.find((a) => a.id === p.assetId);
                         return (
                           <tr key={p.assetId}>
-                            <td>
-                              <div className="cell-asset">
+                            <Td align="start">
+                              <span className="pv-asset">
                                 {meta ? <AssetLogo asset={meta} size="sm" /> : null}
-                                <span>{p.symbol}</span>
-                              </div>
-                            </td>
-                            <td className="mono">{formatNumber(p.quantity, dateLocale, 6)}</td>
-                            <td className="mono">{formatCurrency(p.avgCost, { locale: dateLocale })}</td>
-                            <td className="mono">{p.price != null ? formatCurrency(p.price, { locale: dateLocale }) : '—'}</td>
-                            <td className="mono">{p.value != null ? formatCurrency(p.value, { locale: dateLocale }) : '—'}</td>
-                            <td>
+                                <span className="pv-asset__id">
+                                  <span className="pv-asset__name">{p.symbol}</span>
+                                  <span className="pv-asset__sym">{p.assetId}</span>
+                                </span>
+                              </span>
+                            </Td>
+                            <Td>{formatNumber(p.quantity, dateLocale, 6)}</Td>
+                            <Td>{formatCurrency(p.avgCost, { locale: dateLocale })}</Td>
+                            <Td>{p.price != null ? formatCurrency(p.price, { locale: dateLocale }) : '\u2014'}</Td>
+                            <Td>{p.value != null ? formatCurrency(p.value, { locale: dateLocale }) : '\u2014'}</Td>
+                            <Td>
                               <ChangeText value={p.pnlPct} digits={2} />
-                            </td>
+                            </Td>
                           </tr>
                         );
                       })}
                     </tbody>
-                  </table>
-                </div>
+                  </DataTable>
+
+                  <ul className="mk-lines hide-md">
+                    {s.positions.map((p) => {
+                      const meta = catalog.data?.items.find((a) => a.id === p.assetId);
+                      return (
+                        <li key={p.assetId}>
+                          <div className="mk-line" style={{ cursor: 'default' }}>
+                            {meta ? <AssetLogo asset={meta} size="sm" /> : <span />}
+                            <span className="mk-line__id">
+                              <span className="mk-line__name">{p.symbol}</span>
+                              <span className="mk-line__sub">
+                                {formatNumber(p.quantity, dateLocale, 6)} · {formatCurrency(p.avgCost, { locale: dateLocale })}
+                              </span>
+                            </span>
+                            <span className="mk-line__nums">
+                              <span className="mk-line__price">
+                                {p.value != null ? formatCurrency(p.value, { locale: dateLocale }) : '\u2014'}
+                              </span>
+                              <span className={`mk-line__change${(p.pnlPct ?? 0) < 0 ? ' is-down' : ''}`}>
+                                {formatPercent(p.pnlPct, dateLocale)}
+                              </span>
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
               )}
-              <div className="card__foot">
-                <ProvenanceTag provenance={s.provenance} demo={s.provenance?.synthetic} compact />
-                <span className="spacer" />
+              <div className="pf-foot">
                 <Button size="sm" variant="ghost" icon={<TrendingUp size={13} />} onClick={() => setScenarioOpen(true)}>
                   {t('portfolio.scenario')}
                 </Button>
               </div>
-            </Card>
+            </Section>
 
-            <Card>
-              <CardHead title={t('portfolio.allocation')} sub={t('portfolio.pnl')} />
+            <Section title={t('portfolio.allocation')} subtitle={t('portfolio.pnl')}>
               {s.positions.length === 0 ? (
-                <EmptyState title={t('portfolio.noPositions')} />
+                <p className="pv-home__empty">{t('portfolio.noPositions')}</p>
               ) : (
-                <div className="stack" style={{ gap: 12 }}>
-                  <div className="risk-meter" style={{ height: 10 }}>
+                <div className="pf-alloc">
+                  <div className="pf-alloc__bar">
                     {s.positions.map((p, i) => (
                       <span
                         key={p.assetId}
                         style={{
                           width: `${p.allocation ?? 0}%`,
-                          background: ['var(--accent)', '#6AA6FF', '#8B7BFF', '#F5B544', '#FF7A8A', '#5EE6B4'][i % 6],
+                          background: ['var(--emerald)', '#6AA6FF', '#8B7BFF', '#F5B544', '#FF7A8A', '#5EE6B4'][i % 6],
                         }}
                         title={`${p.symbol} ${p.allocation?.toFixed(1)}%`}
                       />
                     ))}
                   </div>
-                  {s.positions.map((p, i) => (
-                    <div key={p.assetId} className="row" style={{ fontSize: 12 }}>
-                      <span style={{ width: 8, height: 8, borderRadius: 99, background: ['var(--accent)', '#6AA6FF', '#8B7BFF', '#F5B544', '#FF7A8A', '#5EE6B4'][i % 6] }} />
-                      <span style={{ fontWeight: 500 }}>{p.symbol}</span>
-                      <span className="spacer" />
-                      <span className="mono faint">{p.allocation?.toFixed(1) ?? '—'}%</span>
+                  <div className="pv-list">
+                    {s.positions.map((p, i) => (
+                      <div key={p.assetId} className="pv-list__row">
+                        <span
+                          className="pf-alloc__dot"
+                          style={{ background: ['var(--emerald)', '#6AA6FF', '#8B7BFF', '#F5B544', '#FF7A8A', '#5EE6B4'][i % 6] }}
+                          aria-hidden
+                        />
+                        <span className="pv-list__id">
+                          <span className="pv-list__name">{p.symbol}</span>
+                        </span>
+                        <span className="pv-list__value">{p.allocation?.toFixed(1) ?? '\u2014'}%</span>
+                      </div>
+                    ))}
+                    <div className="pv-list__row">
+                      <span className="pf-alloc__dot" style={{ background: 'var(--text-faint)' }} aria-hidden />
+                      <span className="pv-list__id">
+                        <span className="pv-list__name">{t('portfolio.cash')}</span>
+                      </span>
+                      <span className="pv-list__value">
+                        {s.totalValue > 0 ? ((s.cash / s.totalValue) * 100).toFixed(1) : '0'}%
+                      </span>
                     </div>
-                  ))}
-                  <div className="row" style={{ fontSize: 12 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--text-faint)' }} />
-                    <span>{t('portfolio.cash')}</span>
-                    <span className="spacer" />
-                    <span className="mono faint">{s.totalValue > 0 ? ((s.cash / s.totalValue) * 100).toFixed(1) : '0'}%</span>
                   </div>
                 </div>
               )}
-            </Card>
+            </Section>
           </div>
 
-          <Card style={{ marginTop: 16 }}>
-            <CardHead
-              title={t('portfolio.history')}
-              sub={`${s.transactions.length} ${t('portfolio.history').toLowerCase()}`}
-              icon={<ArrowDownToLine size={15} />}
-            />
+          <Section
+            title={t('portfolio.history')}
+            subtitle={`${s.transactions.length} ${t('portfolio.history').toLowerCase()} · ${t('common.simulationMode')}`}
+          >
             {s.transactions.length === 0 ? (
-              <EmptyState title={t('portfolio.noPositions')} />
+              <p className="pv-home__empty">{t('portfolio.noPositions')}</p>
             ) : (
-              <div className="table-wrap" style={{ border: 'none' }}>
-                <table className="table">
+              <>
+                <DataTable className="hide-sm">
                   <thead>
                     <tr>
-                      <th>{t('common.date')}</th>
-                      <th>{t('common.asset')}</th>
-                      <th>{t('common.side')}</th>
-                      <th>{t('portfolio.quantity')}</th>
-                      <th>{t('common.price')}</th>
-                      <th>{t('portfolio.feeColumn')}</th>
-                      <th>{t('common.total')}</th>
+                      <Th align="start">{t('common.date')}</Th>
+                      <Th align="start">{t('common.asset')}</Th>
+                      <Th align="start">{t('common.side')}</Th>
+                      <Th>{t('portfolio.quantity')}</Th>
+                      <Th>{t('common.price')}</Th>
+                      <Th>{t('portfolio.feeColumn')}</Th>
+                      <Th>{t('common.total')}</Th>
                     </tr>
                   </thead>
                   <tbody>
                     {s.transactions.map((tx) => (
                       <tr key={tx.id}>
-                        <td className="faint" style={{ fontSize: 11.5 }}>{formatDateTime(tx.at, dateLocale)}</td>
-                        <td className="mono">{tx.assetSymbol}</td>
-                        <td>
+                        <Td align="start" className="pv-rank">
+                          {formatDateTime(tx.at, dateLocale)}
+                        </Td>
+                        <Td align="start">
+                          <span className="pv-num">{tx.assetSymbol}</span>
+                        </Td>
+                        <Td align="start">
                           <Badge tone={tx.side === 'buy' ? 'up' : 'down'}>{tx.side}</Badge>
-                        </td>
-                        <td className="mono">{formatNumber(tx.quantity, dateLocale, 6)}</td>
-                        <td className="mono">{formatCurrency(tx.price, { locale: dateLocale })}</td>
-                        <td className="mono">{formatCurrency(tx.fee, { locale: dateLocale })}</td>
-                        <td className="mono">{formatCurrency(tx.total, { locale: dateLocale })}</td>
+                        </Td>
+                        <Td>{formatNumber(tx.quantity, dateLocale, 6)}</Td>
+                        <Td>{formatCurrency(tx.price, { locale: dateLocale })}</Td>
+                        <Td>{formatCurrency(tx.fee, { locale: dateLocale })}</Td>
+                        <Td>{formatCurrency(tx.total, { locale: dateLocale })}</Td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
+                </DataTable>
+
+                <ul className="mk-lines hide-md">
+                  {s.transactions.map((tx) => (
+                    <li key={tx.id}>
+                      <div className="mk-line" style={{ cursor: 'default' }}>
+                        <span className="mk-line__id">
+                          <span className="mk-line__name">
+                            {tx.assetSymbol} <Badge tone={tx.side === 'buy' ? 'up' : 'down'}>{tx.side}</Badge>
+                          </span>
+                          <span className="mk-line__sub">{formatDateTime(tx.at, dateLocale)}</span>
+                        </span>
+                        <span className="mk-line__nums">
+                          <span className="mk-line__price">{formatCurrency(tx.total, { locale: dateLocale })}</span>
+                          <span className="mk-line__sub">
+                            {formatNumber(tx.quantity, dateLocale, 4)} @ {formatCurrency(tx.price, { locale: dateLocale })}
+                          </span>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
-          </Card>
+          </Section>
         </>
       ) : null}
 

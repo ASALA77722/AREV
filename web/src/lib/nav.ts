@@ -42,45 +42,51 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * Navigation par familles fonctionnelles. L'ordre suit le parcours réel :
+ * comprendre le marché → l'analyser → vérifier sur la chaîne → apprendre et
+ * gérer son compte. Aucune page n'a été retirée : chaque route existante a
+ * trouvé une famille.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    id: 'overview',
-    labelKey: 'nav.home',
+    id: 'discover',
+    labelKey: 'nav.groupDiscover',
     items: [
       { to: '/', labelKey: 'nav.home', icon: LayoutDashboard, primary: true, end: true },
       { to: '/markets', labelKey: 'nav.markets', icon: BarChart3, primary: true },
       { to: '/coins', labelKey: 'nav.coins', icon: Compass },
       { to: '/news', labelKey: 'nav.news', icon: Newspaper, primary: true },
+      { to: '/portfolio', labelKey: 'nav.portfolio', icon: Wallet, primary: true },
     ],
   },
   {
-    id: 'signals',
-    labelKey: 'nav.signals',
+    id: 'analysis',
+    labelKey: 'nav.groupAnalysis',
     items: [
       { to: '/radar', labelKey: 'nav.radar', icon: Radar },
       { to: '/intelligence', labelKey: 'nav.intelligence', icon: Brain },
-      { to: '/whales', labelKey: 'nav.whales', icon: Waves },
+      { to: '/charts', labelKey: 'nav.charts', icon: LineChart },
+      { to: '/compare', labelKey: 'nav.compare', icon: ListFilter },
+      { to: '/map', labelKey: 'nav.map', icon: Grid2X2 },
+    ],
+  },
+  {
+    id: 'chain',
+    labelKey: 'nav.groupChain',
+    items: [
       { to: '/explorer', labelKey: 'nav.explorer', icon: Blocks },
+      { to: '/whales', labelKey: 'nav.whales', icon: Waves },
+      { to: '/dna', labelKey: 'nav.dna', icon: Dna },
       { to: '/scam', labelKey: 'nav.scam', icon: ShieldAlert },
     ],
   },
   {
-    id: 'tools',
-    labelKey: 'nav.tools',
-    items: [
-      { to: '/charts', labelKey: 'nav.charts', icon: LineChart },
-      { to: '/portfolio', labelKey: 'nav.portfolio', icon: Wallet, primary: true },
-      { to: '/compare', labelKey: 'nav.compare', icon: ListFilter },
-      { to: '/replay', labelKey: 'nav.replay', icon: History },
-      { to: '/dna', labelKey: 'nav.dna', icon: Dna },
-      { to: '/map', labelKey: 'nav.map', icon: Grid2X2 },
-      { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarClock },
-    ],
-  },
-  {
     id: 'learn',
-    labelKey: 'nav.explore',
+    labelKey: 'nav.groupLearn',
     items: [
+      { to: '/replay', labelKey: 'nav.replay', icon: History },
+      { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarClock },
       { to: '/learn', labelKey: 'nav.learn', icon: BookOpen },
       { to: '/support', labelKey: 'nav.support', icon: LifeBuoy },
       { to: '/status', labelKey: 'footer.status', icon: ShieldCheck },
@@ -88,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'account',
-    labelKey: 'nav.account',
+    labelKey: 'nav.groupAccount',
     items: [
       { to: '/profile', labelKey: 'nav.profile', icon: User, auth: true },
       { to: '/settings', labelKey: 'nav.settings', icon: Settings },
