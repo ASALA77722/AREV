@@ -80,7 +80,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
 }
 
 /** Version monochrome pour favicon / icône d'application. */
-export function IconMark({ color = '#20D69A' }: { color?: string }) {
+export function IconMark({ color = '#14F1AC' }: { color?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
       <defs>

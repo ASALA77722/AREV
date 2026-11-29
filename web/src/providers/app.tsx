@@ -160,7 +160,7 @@ function defaultPrefs(): Preferences {
   return {
     locale,
     theme: 'dark',
-    accent: '#20D69A',
+    accent: '#14F1AC',
     currency: LOCALE_META[locale].currency,
     reduceMotion: prefersReduced,
   };
@@ -191,7 +191,7 @@ function hexToRgb(hex: string): string {
   const clean = hex.replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
   const n = Number.parseInt(full, 16);
-  if (!Number.isFinite(n)) return '32 214 154';
+  if (!Number.isFinite(n)) return '20 241 172';
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
 }
 
