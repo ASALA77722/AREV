@@ -7,12 +7,36 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Newspaper, Search, Star } from 'lucide-react';
-import { formatDateTime, formatPercent, formatRelative } from '@arev/shared';
+import { formatDateTime, formatPercent, formatRelative, type MessageKey } from '@arev/shared';
 import { usePrefs } from '../providers/app';
 import { useCandles, useNews } from '../lib/hooks';
-import { Badge, Button, Card, CardHead, Chip, EmptyState, ErrorState, ProvenanceTag, Segmented, Skeleton } from '../components/ui';
+import { Badge, Button, Card, CardHead, EmptyState, ErrorState, ProvenanceTag, Skeleton } from '../components/ui';
+import { Periods, Tabs } from '../components/layout';
 
 type Mode = 'feed' | 'impact';
+
+/**
+ * Correspondance entre les catégories produites par le serveur et les libellés
+ * traduits. Une catégorie inconnue s'affiche telle quelle : on ne masque rien.
+ */
+const RUBRIC: Record<string, string> = {
+  Bitcoin: 'news.rubricBitcoin',
+  Ethereum: 'news.rubricEthereum',
+  Altcoins: 'news.rubricAltcoins',
+  Reglementation: 'news.rubricRegulation',
+  'Banques centrales': 'news.rubricCentralBanks',
+  Blockchain: 'news.rubricBlockchain',
+  'Economie mondiale': 'news.rubricWorld',
+  DeFi: 'news.rubricDefi',
+  Stablecoins: 'news.rubricStablecoins',
+  Cybersecurite: 'news.rubricSecurity',
+  Technologie: 'news.rubricTech',
+  NFT: 'news.rubricNft',
+  Gaming: 'news.rubricGaming',
+  'Marches financiers': 'news.rubricMarkets',
+  Finance: 'news.rubricFinance',
+  Inflation: 'news.rubricInflation',
+};
 
 export default function NewsPage() {
   const { t, dateLocale } = usePrefs();
@@ -38,21 +62,20 @@ export default function NewsPage() {
 
   return (
     <div>
-      <div className="page-head">
+      <div className="pv-page-head">
         <div>
-          <span className="eyebrow">{t('intel.title')}</span>
-          <h1 style={{ marginTop: 6 }}>{t('news.title')}</h1>
-          <p className="page-head__sub">{t('disclaimer.short')}</p>
+          <h1 className="pv-page-head__title">{t('news.title')}</h1>
+          <p className="pv-page-head__sub">{t('news.subtitle')}</p>
         </div>
-        <div className="page-head__actions">
-          <ProvenanceTag provenance={news.provenance} demo={news.demo} />
-          <Segmented<Mode>
-            label={t('news.mode')}
+        <div className="pv-page-head__actions">
+          <ProvenanceTag provenance={news.provenance} demo={news.demo} compact />
+          <Periods
+            ariaLabel={t('news.mode')}
             value={mode}
             onChange={setMode}
-            options={[
-              { id: 'feed', label: t('news.all') },
-              { id: 'impact', label: t('news.impact') },
+            items={[
+              { id: 'feed' as Mode, label: t('news.all') },
+              { id: 'impact' as Mode, label: t('news.impact') },
             ]}
           />
         </div>
@@ -60,24 +83,33 @@ export default function NewsPage() {
 
       {mode === 'feed' ? (
         <>
-          <Card style={{ marginBottom: 14, padding: 12 }}>
-            <div className="row row--wrap" style={{ gap: 8 }}>
-              <div className="searchbox" style={{ flex: 1, minWidth: 220, maxWidth: 'none' }}>
-                <Search size={15} />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('news.search')} aria-label={t('news.search')} />
-              </div>
-              <Button size="sm" variant="ghost" onClick={news.refetch}>
-                {t('common.retry')}
-              </Button>
+          {/* Rubriques : les catégories viennent des articles réellement servis
+              par l'API, pas d'une liste décorative. */}
+          <div className="nw-toolbar">
+            <div className="mk-search">
+              <Search size={16} aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('news.search')}
+                aria-label={t('news.search')}
+                enterKeyHint="search"
+              />
             </div>
-            <div className="row row--wrap" style={{ gap: 6, marginTop: 10 }}>
-              {categories.map((c) => (
-                <Chip key={c} active={category === c} onClick={() => setCategory(c)}>
-                  {c === 'all' ? t('news.all') : c}
-                </Chip>
-              ))}
-            </div>
-          </Card>
+            <button type="button" className="nw-refresh" onClick={news.refetch}>
+              {t('common.retry')}
+            </button>
+          </div>
+          <Tabs
+            ariaLabel={t('news.mode')}
+            value={category}
+            onChange={setCategory}
+            items={categories.map((c) => ({
+              id: c,
+              label: c === 'all' ? t('news.all') : RUBRIC[c] ? t(RUBRIC[c] as MessageKey) : c,
+            }))}
+          />
 
           {news.loading && !news.data ? (
             <div className="stack">
