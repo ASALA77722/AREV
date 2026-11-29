@@ -3,11 +3,13 @@
  * Bandeau MODE SIMULATION permanent, frais configurables, export CSV,
  * scénarios de choc et réinitialisation. Aucun ordre réel n'est jamais envoyé.
  */
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowDownToLine,
+  Check,
   Coins,
   Download,
   Plus,
@@ -76,17 +78,30 @@ export default function PortfolioPage() {
             <p className="page-head__sub">{t('portfolio.subtitle')}</p>
           </div>
         </div>
-        <EmptyState
-          icon={<Wallet size={24} />}
-          title={t('common.signIn')}
-          description={t('portfolio.accountNote')}
-          action={
-            <div className="row">
-              <Link to="/auth" className="btn btn--primary btn--sm">{t('common.signIn')}</Link>
-              <Link to="/auth?mode=signup" className="btn btn--secondary btn--sm">{t('common.signUp')}</Link>
+        {/* Écran de connexion utile : on explique l'intérêt du portefeuille et
+            on rappelle qu'il s'agit d'une simulation, sans inventer de chiffres. */}
+        <div className="pf-guest">
+          <div className="pf-guest__hero">
+            <span className="pf-guest__icon" aria-hidden>
+              <Wallet size={26} />
+            </span>
+            <h2 className="pf-guest__title">{t('portfolio.emptyTitle')}</h2>
+            <p className="pf-guest__text">{t('portfolio.accountNote')}</p>
+            <div className="pf-guest__actions">
+              <Link to="/auth" className="btn btn--primary">{t('common.signIn')}</Link>
+              <Link to="/auth?mode=signup" className="btn btn--secondary">{t('common.signUp')}</Link>
             </div>
-          }
-        />
+            <p className="pf-guest__note">{t('common.simulationMode')}</p>
+          </div>
+          <ul className="pf-guest__list">
+            {[t('portfolio.guestPoint1'), t('portfolio.guestPoint2'), t('portfolio.guestPoint3')].map((point) => (
+              <li key={point}>
+                <Check size={15} />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     );
   }
