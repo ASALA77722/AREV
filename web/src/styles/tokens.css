@@ -388,3 +388,18 @@ kbd,
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ── Zones de sécurité iOS (encoche, Dynamic Island, barre d'accueil) ─────── */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  /* Hauteur de la barre d'onglets, hors marge de sécurité. */
+  --tabbar-h: 62px;
+  /* Cible tactile minimale recommandée par Apple. */
+  --tap: 44px;
+  /* Plancher typographique mobile : plus rien en dessous de 12 px. */
+  --fs-min: 12px;
+  --r-card: 20px;
+}

@@ -564,10 +564,19 @@ export default function DashboardPage() {
                 <span style={{ opacity: 0.75, fontWeight: 500 }}>(24h)</span>
               </span>
             ) : null}
-            <div className="home-hero__foot">
-              {g?.assetsTracked != null ? <span>{formatCompactNumber(g.assetsTracked, dateLocale)} {t('nav.coins').toLowerCase()}</span> : null}
-              {g?.btcDominance != null ? <span>· BTC {g.btcDominance.toFixed(1)}%</span> : null}
-              {g?.fearGreed ? <span>· {t('dash.fearGreed')} {g.fearGreed.value}</span> : null}
+            <div className="home-hero__figures">
+              <div className="home-hero__figure">
+                <span className="home-hero__figure-label">{t('dash.volume24h')}</span>
+                <span className="home-hero__figure-value">
+                  {g?.totalVolume24h != null ? formatCurrency(g.totalVolume24h, { locale: dateLocale, compact: true }) : '—'}
+                </span>
+              </div>
+              <div className="home-hero__figure">
+                <span className="home-hero__figure-label">{t('dash.btcDominance')}</span>
+                <span className="home-hero__figure-value">
+                  {g?.btcDominance != null ? `${g.btcDominance.toFixed(1)}%` : '—'}
+                </span>
+              </div>
             </div>
           </div>
           <div className="home-hero__spark">
@@ -661,7 +670,41 @@ export default function DashboardPage() {
         <Skeleton height={96} />
       ) : null}
 
+      {/* ── Portefeuille virtuel (aperçu) ─────────────────────────────────── */}
+      {user ? (
+        <section className="home-block anim-fade-up" aria-label={t('dash.portfolio')}>
+          <div className="home-block__head">
+            <h2>{t('dash.portfolio')}</h2>
+            <Link to="/portfolio" className="home-block__link">
+              {t('common.viewMore')} <ChevronRight size={13} />
+            </Link>
+          </div>
+          {portfolio.data ? (
+            <Link to="/portfolio" className="home-wallet">
+              <div>
+                <span className="home-wallet__label">{t('portfolio.totalValue')}</span>
+                <span className="home-wallet__value">
+                  {formatCurrency(portfolio.data.totalValue, { locale: dateLocale })}
+                </span>
+              </div>
+              <span className={`home-wallet__pnl${portfolio.data.pnl >= 0 ? '' : ' is-down'}`}>
+                {formatPercent(portfolio.data.pnlPct, dateLocale)}
+              </span>
+              <Badge tone="demo">{t('common.simulationMode')}</Badge>
+            </Link>
+          ) : (
+            <Skeleton height={64} />
+          )}
+        </section>
+      ) : null}
+
       {/* ── Palmarès : hausses / baisses ───────────────────────────────────── */}
+      <div className="home-block__head anim-fade-up">
+        <h2>{t('nav.markets')}</h2>
+        <Link to="/markets" className="home-block__link">
+          {t('common.viewAll')} <ChevronRight size={13} />
+        </Link>
+      </div>
       <div className="home-cols anim-fade-up">
         <MoversPanel
           title={t('dash.topGainers')}
@@ -680,15 +723,13 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Actualités ─────────────────────────────────────────────────────── */}
+      <div className="home-block__head anim-fade-up">
+        <h2>{t('dash.news')}</h2>
+        <Link to="/news" className="home-block__link">
+          {t('common.viewAll')} <ChevronRight size={13} />
+        </Link>
+      </div>
       <section className="home-panel anim-fade-up" aria-label={t('dash.news')}>
-        <div className="home-panel__head">
-          <Newspaper size={15} />
-          <span>{t('dash.news')}</span>
-          <span className="spacer" />
-          <Link to="/news" className="faint" style={{ fontSize: 12, fontWeight: 500 }}>
-            {t('common.viewAll')} <ChevronRight size={12} style={{ verticalAlign: -1 }} />
-          </Link>
-        </div>
         {news.loading ? (
           <div style={{ padding: '4px 14px 10px' }}>
             <Skeleton height={56} />

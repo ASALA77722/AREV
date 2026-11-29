@@ -274,7 +274,17 @@ export default function MarketsPage() {
         />
       ) : (
         <>
-          <div className="table-wrap">
+          {/* Mobile : une carte tactile par actif. Un tableau de 620 px qui
+              défile horizontalement n'est pas une interface téléphone. */}
+          <ul className="coin-list">
+            {visible.map((a) => (
+              <li key={`m-${a.id}`}>
+                <CoinCard asset={a} onOpen={() => navigate(`/coins/${encodeURIComponent(a.id)}`)} />
+              </li>
+            ))}
+          </ul>
+
+          <div className="table-wrap hide-sm">
             <table className="table">
               <thead>
                 <tr>
@@ -391,5 +401,48 @@ function AssetTableRow({
         <FavoriteButton assetId={asset.id} symbol={asset.symbol} />
       </td>
     </tr>
+  );
+}
+
+/**
+ * Carte d'actif pour mobile : cible tactile pleine largeur, prix lisible sans
+ * zoom, variation colorée, capitalisation secondaire. Aucune donnée inventée :
+ * un champ absent affiche « — ».
+ */
+function CoinCard({ asset, onOpen }: { asset: AssetWithQuote; onOpen: () => void }) {
+  const { t, dateLocale } = usePrefs();
+  const q = asset.quote;
+  const up = (q?.change24h ?? 0) >= 0;
+  return (
+    <div className="coin-card">
+      <button type="button" className="coin-card__main" onClick={onOpen}>
+        <AssetLogo asset={asset} />
+        <span className="coin-card__id">
+          <span className="coin-card__name">
+            {asset.name}
+            {asset.rank != null ? <span className="coin-card__rank">#{asset.rank}</span> : null}
+          </span>
+          <span className="coin-card__sym">
+            {asset.symbol}
+            {asset.networks[0] ? ` · ${asset.networks[0]}` : ''}
+          </span>
+        </span>
+        <span className="coin-card__nums">
+          <span className="coin-card__price">
+            {q?.price != null ? formatCurrency(q.price, { locale: dateLocale }) : '—'}
+          </span>
+          <span className={`coin-card__change${up ? '' : ' is-down'}`}>
+            {q?.change24h == null ? '—' : formatPercent(q.change24h, dateLocale)}
+          </span>
+        </span>
+      </button>
+      <div className="coin-card__foot">
+        <span className="faint">
+          {t('markets.marketCap')} · {q?.marketCap != null ? formatCurrency(q.marketCap, { locale: dateLocale, compact: true }) : '—'}
+        </span>
+        <span className="spacer" />
+        <FavoriteButton assetId={asset.id} symbol={asset.symbol} />
+      </div>
+    </div>
   );
 }

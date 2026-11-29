@@ -184,7 +184,8 @@ export function Chart({
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor,
         fontFamily: "'SF Mono', ui-monospace, Menlo, monospace",
-        fontSize: 10,
+        // 11 px : lisible sans zoom sur iPhone, sans écraser le graphique.
+        fontSize: 11,
       },
       grid: {
         vertLines: { color: grid },
@@ -416,7 +417,7 @@ export function Chart({
             top: 6,
             left: 8,
             zIndex: 3,
-            fontSize: 10.5,
+            fontSize: 11.5,
             display: 'flex',
             gap: 10,
             pointerEvents: 'none',
@@ -442,7 +443,7 @@ export function Chart({
           )}
         </div>
       ) : null}
-      <div ref={containerRef} style={{ width: '100%', height }} />
+      <div ref={containerRef} className="chart-host" style={{ width: '100%', height }} />
     </div>
   );
 }

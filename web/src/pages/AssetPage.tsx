@@ -13,6 +13,8 @@ import {
   Globe,
   Info,
   LineChart as LineChartIcon,
+  Maximize2,
+  Minimize2,
   ShieldAlert,
   TriangleAlert,
 } from 'lucide-react';
@@ -26,7 +28,7 @@ import {
   TIMEFRAMES,
   type Timeframe,
 } from '@arev/shared';
-import { useAsset, useCandles, useNews } from '../lib/hooks';
+import { useAsset, useCandles, useMediaQuery, useNews } from '../lib/hooks';
 import { usePrefs } from '../providers/app';
 import { Chart, DEFAULT_INDICATORS, type ChartKind, type IndicatorFlags } from '../components/Chart';
 import { AssetLogo, ChangeText, FavoriteButton, PriceCell } from '../components/market';
@@ -54,6 +56,9 @@ export default function AssetPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const [timeframe, setTimeframe] = useState<Timeframe>('30D');
   const [kind, setKind] = useState<ChartKind>('candles');
+  /** Graphique agrandi : plein écran sur téléphone, plus haut sur grand écran. */
+  const [chartExpanded, setChartExpanded] = useState(false);
+  const isMobileViewport = useMediaQuery('(max-width: 900px)');
   const [indicators, setIndicators] = useState<IndicatorFlags>({ ...DEFAULT_INDICATORS, volume: true });
   const candles = useCandles(assetQ.data?.id ?? (id || undefined), timeframe);
   const news = useNews();
@@ -293,7 +298,7 @@ export default function AssetPage() {
       ) : null}
 
       {tab === 'chart' ? (
-        <Card>
+        <Card className={chartExpanded ? 'chart-card is-expanded' : 'chart-card'}>
           <CardHead
             title={t('asset.chart')}
             sub={<ProvenanceTag provenance={candles.provenance} demo={candles.demo} />}
@@ -308,8 +313,17 @@ export default function AssetPage() {
                     { id: 'line', label: t('charts.line') },
                   ]}
                 />
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  aria-pressed={chartExpanded}
+                  onClick={() => setChartExpanded((v) => !v)}
+                >
+                  {chartExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                  <span className="hide-sm">{t('charts.fullscreen')}</span>
+                </button>
                 <Link to={`/charts?asset=${encodeURIComponent(asset.id)}`} className="btn btn--ghost btn--sm">
-                  {t('charts.fullscreen')}
+                  <ExternalLink size={14} />
                 </Link>
               </div>
             }
@@ -353,7 +367,7 @@ export default function AssetPage() {
               indicators={indicators}
               accent={prefs.accent}
               theme={prefs.theme}
-              height={420}
+              height={chartExpanded ? (isMobileViewport ? 460 : 640) : isMobileViewport ? 340 : 420}
             />
           ) : (
             <EmptyState title={t('charts.noHistory')} description={candles.error?.message} icon={<Info size={20} />} />

@@ -225,7 +225,7 @@ export function Shell() {
           </div>
         </header>
 
-        <main className="content" id="main">
+        <main className="content" id="main" key={location.pathname}>
           {downProviders.length > 0 ? (
             <div className="mode-banner" role="status">
               <ShieldAlert size={14} />
