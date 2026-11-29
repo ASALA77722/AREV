@@ -476,6 +476,13 @@
   font-size: 13px;
   min-width: 620px;
 }
+/* Le tableau n'est jamais montré sur téléphone : la liste `.coin-list` le
+   remplace. Un défilement horizontal caché n'est pas une interface mobile. */
+@media (max-width: 900px) {
+  .table-wrap {
+    display: none;
+  }
+}
 .table thead th {
   position: sticky;
   top: 0;

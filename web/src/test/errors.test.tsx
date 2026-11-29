@@ -46,9 +46,12 @@ describe('états d’erreur', () => {
 
   it('signale une indisponibilité du catalogue sans inventer de valeurs', async () => {
     mount('/markets', { '/api/markets/assets': { status: 502, message: 'Fournisseur injoignable (test)' } });
-    await waitFor(() => expect((document.body.textContent ?? '').length).toBeGreaterThan(400), { timeout: 10_000 });
+    // Le catalogue échoue : un état d'erreur actionnable doit apparaître.
+    await waitFor(() => expect(document.body.textContent ?? '').toMatch(/indisponible|erreur|réessayer|impossible/i), {
+      timeout: 10_000,
+    });
     const body = document.body.textContent ?? '';
-    expect(body).toMatch(/indisponible|erreur|réessayer|impossible/i);
+    expect(body).toMatch(/réessayer|retry/i);
     // Aucun actif inventé : pas de prix affiché pour Bitcoin.
     expect(body).not.toMatch(/87\s?6\d\d/);
   }, 30_000);
